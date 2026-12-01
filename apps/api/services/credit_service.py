@@ -62,6 +62,28 @@ class CreditService:
         to one (see _billing_target()). Raises InsufficientCreditsError
         if that balance is too low."""
         cost = self.get_credit_cost(tool_name, file_size_mb)
+
+        if user.is_unlimited:
+            # Internal test account (models/user.py) — never debited, from
+            # its own balance or any org pool. Still writes a SPEND row
+            # (amount 0) so ProcessingJob.credit_transaction_id and the
+            # audit trail keep working, with the would-be cost in the note.
+            # amount=0 also means every refund path is a no-op: there's
+            # nothing to give back.
+            tx = CreditTransaction(
+                user_id=user.id,
+                organization_id=None,
+                type=CreditTransactionType.SPEND,
+                amount=0,
+                balance_after=user.credit_balance,
+                tool_name=tool_name,
+                note=f"Unlimited test account — not charged (normal cost: {cost} credits)",
+            )
+            db.add(tx)
+            db.commit()
+            db.refresh(tx)
+            return tx
+
         target = self._billing_target(db, user)
         if target.credit_balance < cost:
             who = "Organization" if isinstance(target, Organization) else "User"

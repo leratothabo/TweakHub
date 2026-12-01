@@ -29,7 +29,13 @@ def get_balance(user: User = Depends(get_current_user), db: Session = Depends(ge
     # get_effective_balance() reports the org's shared pool for a member
     # of one (services/organization_service.py), the user's own balance
     # otherwise — see credit_service.py's _billing_target().
-    return {"user_id": user.id, "credit_balance": credit_service.get_effective_balance(db, user)}
+    # is_unlimited: internal test account (models/user.py) — the frontend
+    # shows an "Unlimited (test)" badge instead of a number when it's set.
+    return {
+        "user_id": user.id,
+        "credit_balance": credit_service.get_effective_balance(db, user),
+        "is_unlimited": user.is_unlimited,
+    }
 
 
 class PurchaseRequest(BaseModel):

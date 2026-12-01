@@ -32,6 +32,15 @@ class User(Base):
     # Unrelated to OrganizationMember.role (models/organization.py), which
     # is scoped to a single team, not the whole platform.
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    # Internal test/QA account flag. An unlimited account runs any tool
+    # without spending credits (credit_service.spend_credits() records a
+    # zero-cost SPEND row instead of debiting), and skips the per-plan
+    # upload-size and hourly rate limits in routes/tools.py. Same rule as
+    # is_admin: no API or UI path can set this — only
+    # `python -m scripts.create_test_user` (or a direct DB update).
+    # Independent of is_admin: a test account can't reach /admin unless
+    # it's separately made an admin.
+    is_unlimited: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     # -- Auth --
     # Nullable rather than required: leaves room for a future OAuth-only

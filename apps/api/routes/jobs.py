@@ -34,6 +34,7 @@ def get_job(job_id: str, user: User = Depends(get_current_user), db: Session = D
 
     payload = job_to_response(job)
     payload["credit_balance"] = user.credit_balance
+    payload["is_unlimited"] = user.is_unlimited
     return payload
 
 

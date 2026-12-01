@@ -228,6 +228,35 @@ alembic upgrade head   # apply it locally to confirm it runs cleanly
    it runs the test suite, then SSHs into the VPS, pulls `main`, and
    rebuilds the Docker Compose stack in place.
 
+## Unlimited test accounts
+
+For testing features without buying credits. An unlimited account runs any
+tool without spending credits (each run is still logged as a 0-credit
+transaction), and skips the per-plan upload-size cap and hourly rate limit.
+It is **not** an admin account and can't open `/admin`. Nothing in the API or
+UI can turn this on; only this script can:
+
+```bash
+# local
+cd apps/api && source .venv/bin/activate
+python -m scripts.create_test_user tester@tweakhub.co.za --name "QA Tester"
+
+# on the VPS (stack running)
+cd infrastructure/docker
+docker compose --env-file ../../.env.production exec api \
+    python -m scripts.create_test_user tester@tweakhub.co.za
+```
+
+You're asked for the password twice, with hidden input. The account is
+marked email-verified so it can sign in right away. Run the script on an
+existing email to switch that account to unlimited (add `--reset-password`
+to also change its password). Other options: `--list` shows all unlimited
+accounts, `--revoke` turns unlimited off again. After signing in, the
+header pill shows **Unlimited (test account)** instead of a credit number.
+
+Note: nginx's `client_max_body_size` still caps upload size at the proxy,
+whatever the account.
+
 ## Credit pricing
 
 Base cost per tool lives in `apps/api/services/tools_catalog.py` (one

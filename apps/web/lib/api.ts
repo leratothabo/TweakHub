@@ -276,7 +276,7 @@ export const api = {
     return handle(await fetch(`${API_URL}/api/credits/packages`));
   },
 
-  async getBalance(token: string): Promise<{ user_id: string; credit_balance: number }> {
+  async getBalance(token: string): Promise<{ user_id: string; credit_balance: number; is_unlimited?: boolean }> {
     return handle(
       await fetch(`${API_URL}/api/credits/balance`, { headers: authHeaders(token) })
     );

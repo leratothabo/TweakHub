@@ -117,7 +117,9 @@ async def process_tool(
     """
     settings = get_settings()
 
-    rate_limit_attr = PLAN_RATE_LIMITS_PER_HOUR.get(user.plan_tier)
+    # Unlimited internal test accounts (models/user.py's is_unlimited) skip
+    # the per-plan hourly rate limit and upload-size cap, as well as credits.
+    rate_limit_attr = None if user.is_unlimited else PLAN_RATE_LIMITS_PER_HOUR.get(user.plan_tier)
     if rate_limit_attr:
         limit = getattr(settings, rate_limit_attr)
         result = get_rate_limiter().hit(f"tool_process:{user.id}", limit, window_seconds=3600)
@@ -148,7 +150,7 @@ async def process_tool(
 
     total_size_mb = (len(raw) + sum(len(b) for b in extra_raw)) / (1024 * 1024)
 
-    limit_attr = PLAN_LIMITS_MB.get(user.plan_tier)
+    limit_attr = None if user.is_unlimited else PLAN_LIMITS_MB.get(user.plan_tier)
     if limit_attr:
         limit_mb = getattr(settings, limit_attr)
         if total_size_mb > limit_mb:
@@ -200,6 +202,7 @@ async def process_tool(
 
         payload = job_to_response(job)
         payload["credit_balance"] = credit_service.get_effective_balance(db, user)
+        payload["is_unlimited"] = user.is_unlimited
         still_running = job.status in (JobStatus.PENDING, JobStatus.PROCESSING)
         return JSONResponse(status_code=202 if still_running else 200, content=payload)
 
@@ -216,7 +219,10 @@ async def process_tool(
     result = tool_router.route_tool(tool_name, io.BytesIO(raw), engine_options)
 
     if not result.ok:
-        if result.refundable:
+        if not job.credits_spent:
+            # Nothing was charged (unlimited test account) — nothing to refund.
+            job.error = result.error
+        elif result.refundable:
             credit_service.refund_credits(
                 db, user, tool_name, amount=job.credits_spent, note=f"Refund: {result.error}",
                 original_transaction=tx,
@@ -250,4 +256,5 @@ async def process_tool(
 
     payload = job_to_response(job)
     payload["credit_balance"] = credit_service.get_effective_balance(db, user)
+    payload["is_unlimited"] = user.is_unlimited
     return payload
