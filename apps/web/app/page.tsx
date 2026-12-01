@@ -10,13 +10,9 @@ import ReferralCard from "@/components/ReferralCard";
 import Reviews from "@/components/Reviews";
 import SubscriptionStatus from "@/components/SubscriptionStatus";
 import ToolRouter from "@/components/ToolRouter";
-import { JobResult } from "@/lib/api";
 
 export default function Home() {
   const [token, setToken] = useState<string | null>(null);
-  const [lastResult, setLastResult] = useState<{ tool: string; summary: Record<string, unknown> } | null>(
-    null
-  );
   const [oauthError, setOauthError] = useState(false);
   // A team invite link (`?invite_token=...`) — held here until the user
   // is signed in (they may need to create an account with the invited
@@ -94,38 +90,7 @@ export default function Home() {
 
       <section style={{ marginBottom: 48 }}>
         <h2 style={{ fontSize: 18, marginBottom: 16 }}>Tools</h2>
-        <ToolRouter
-          token={token}
-          onRun={(tool, result: JobResult) =>
-            setLastResult({
-              tool,
-              summary: {
-                status: result.status,
-                isAsync: result.isAsync,
-                contentType: result.contentType,
-                creditsSpent: result.creditsSpent,
-                creditBalance: result.creditBalance,
-                expiresAt: result.expiresAt,
-                ...result.meta,
-              },
-            })
-          }
-        />
-        {lastResult && (
-          <pre
-            style={{
-              marginTop: 16,
-              padding: 16,
-              background: "var(--surface)",
-              border: "1px solid var(--border)",
-              borderRadius: "var(--radius)",
-              fontSize: 12,
-              overflowX: "auto",
-            }}
-          >
-            {JSON.stringify(lastResult, null, 2)}
-          </pre>
-        )}
+        <ToolRouter token={token} />
       </section>
 
       <section>
