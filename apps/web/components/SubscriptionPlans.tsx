@@ -47,8 +47,8 @@ export default function SubscriptionPlans({ token, onChanged }: Props) {
           <div key={key} style={styles.card}>
             <div style={styles.planName}>{PLAN_LABELS[key] ?? key}</div>
             <div style={styles.price}>
-              ${plan.price_usd}
-              <span style={styles.perMonth}>/mo</span>
+              R{plan.price_zar}
+              <span style={styles.perMonth}>/month</span>
             </div>
             <div style={styles.credits}>{plan.monthly_credits.toLocaleString()} credits / month</div>
             <button

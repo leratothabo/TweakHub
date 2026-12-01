@@ -618,7 +618,7 @@ this is a launchable product:
   upgrade → downgrade → upgrade against a throwaway SQLite db;
   `alembic revision --autogenerate` produced it cleanly with no manual
   fixups needed. `next build` clean.
-  **Pricing ($19.99/1,000 credits, $59.99/5,000 credits) is a placeholder**
+  **Pricing (R370/1,000 credits, R1,110/5,000 credits per month, billed in ZAR via Paystack) is a placeholder**
   for the business owner to review, same spirit as the legal docs'
   `[amount]` placeholders.
   **Known limitations, stated rather than glossed over**: one subscription

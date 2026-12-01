@@ -112,6 +112,9 @@ export interface PendingReview {
 
 export interface SubscriptionPlan {
   plan_tier: "free" | "pro" | "business" | "enterprise";
+  /** What Paystack charges each month, in rand. */
+  price_zar: number;
+  /** Reference only — never charged. */
   price_usd: number;
   monthly_credits: number;
 }

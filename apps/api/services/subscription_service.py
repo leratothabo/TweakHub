@@ -39,12 +39,18 @@ logger = logging.getLogger("tweakhub.subscriptions")
 # these two dicts they landed in before assuming anything about price or
 # what it grants.
 #
-# Pricing below is a placeholder for the business owner to review before
-# launch, same spirit as the legal docs' [amount] placeholders -- pick
-# whatever numbers make sense once real unit economics are worked out.
+# Billed in RAND: price_zar is what Paystack actually charges (TweakHub's
+# Paystack account is South African, so ZAR is its settlement currency).
+# The rand prices use the same ~R18.50/$ rate as CREDIT_PACKAGES'
+# price_zar values; price_usd is kept only as a reference figure and is
+# never sent to Paystack. Placeholder numbers for the business owner to
+# review — after changing a price_zar, re-run
+# `python -m scripts.setup_paystack_plans` (it creates a new Paystack plan
+# for the new amount) and update PAYSTACK_PLAN_CODE_* in .env.production.
+SUBSCRIPTION_CURRENCY = "ZAR"
 SUBSCRIPTION_PLANS = {
-    "pro": {"plan_tier": PlanTier.PRO, "price_usd": 19.99, "monthly_credits": 1000},
-    "business": {"plan_tier": PlanTier.BUSINESS, "price_usd": 59.99, "monthly_credits": 5000},
+    "pro": {"plan_tier": PlanTier.PRO, "price_zar": 370, "price_usd": 19.99, "monthly_credits": 1000},
+    "business": {"plan_tier": PlanTier.BUSINESS, "price_zar": 1110, "price_usd": 59.99, "monthly_credits": 5000},
 }
 
 
@@ -142,14 +148,18 @@ def initiate_subscription(db: Session, user: User, plan_key: str) -> tuple[Subsc
     db.add(subscription)
     db.flush()  # get subscription.id without committing yet, to use as the Paystack reference
 
-    amount_kobo = round(plan["price_usd"] * 100)
+    # Rand cents. (With `plan` set Paystack bills the plan's own amount, but
+    # the two must agree — this used to send price_usd * 100, i.e. "1999",
+    # which a ZAR account reads as R19.99.)
+    amount_cents = round(plan["price_zar"] * 100)
     try:
         data = payment_service.initialize_paystack_transaction(
             email=user.email,
-            amount_kobo=amount_kobo,
+            amount_kobo=amount_cents,
             reference=subscription.id,
             callback_url=f"{get_settings().base_url}/payment-callback",
             plan=plan_code,
+            currency=SUBSCRIPTION_CURRENCY,
         )
     except PaymentServiceError:
         db.rollback()

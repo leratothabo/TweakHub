@@ -21,6 +21,7 @@ from models import PlanTier, SubscriptionStatus  # noqa: E402
 from services.auth_service import auth_service  # noqa: E402
 from services.payment_service import payment_service  # noqa: E402
 from services.subscription_service import (  # noqa: E402
+    SUBSCRIPTION_PLANS,
     SubscriptionServiceError,
     cancel_subscription,
     get_subscription_for_user,
@@ -39,11 +40,15 @@ def _fake_initialize_paystack_transaction(monkeypatch, authorization_url="https:
     shape the real method does, echoing back whatever `reference` it was
     given (subscription_service passes the new Subscription's own id)."""
 
-    def _fake(email, amount_kobo, reference=None, callback_url=None, plan=None):
+    calls: list[dict] = []
+
+    def _fake(email, amount_kobo, reference=None, callback_url=None, plan=None, currency=None):
         assert plan  # subscription flow must always pass a Paystack plan code
+        calls.append({"amount_kobo": amount_kobo, "currency": currency, "plan": plan})
         return {"authorization_url": authorization_url, "access_code": "code_123", "reference": reference}
 
     monkeypatch.setattr(payment_service, "initialize_paystack_transaction", _fake)
+    return calls
 
 
 def _configure_plan_codes(override_settings):
@@ -55,6 +60,25 @@ def _configure_plan_codes(override_settings):
 
 
 # -- initiate_subscription ----------------------------------------------
+
+
+def test_subscription_is_charged_in_rand_cents(db_session, monkeypatch, override_settings):
+    """Paystack must be asked for the plan's rand price in cents (R370 ->
+    37000, currency ZAR) — previously price_usd * 100 ("1999") was sent,
+    which a ZAR Paystack account reads as R19.99."""
+    _configure_plan_codes(override_settings)
+    calls = _fake_initialize_paystack_transaction(monkeypatch)
+
+    user = _signup(db_session, "subscribe-zar@example.com")
+    initiate_subscription(db_session, user, "pro")
+
+    assert calls == [{"amount_kobo": SUBSCRIPTION_PLANS["pro"]["price_zar"] * 100, "currency": "ZAR", "plan": "plan_pro_123"}]
+    assert calls[0]["amount_kobo"] == 37000
+
+
+def test_every_plan_has_a_rand_price():
+    for key, plan in SUBSCRIPTION_PLANS.items():
+        assert isinstance(plan["price_zar"], (int, float)) and plan["price_zar"] > 0, key
 
 
 def test_initiate_subscription_creates_pending_row_and_returns_url(db_session, monkeypatch, override_settings):

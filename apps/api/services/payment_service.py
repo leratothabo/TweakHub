@@ -186,6 +186,7 @@ class PaymentService:
         reference: str | None = None,
         callback_url: str | None = None,
         plan: str | None = None,
+        currency: str | None = None,
     ) -> dict:
         """
         POST /transaction/initialize. amount_kobo is the charge in the
@@ -220,6 +221,9 @@ class PaymentService:
             payload["callback_url"] = callback_url
         if plan:
             payload["plan"] = plan
+        if currency:
+            # Explicit rather than relying on the account's default currency.
+            payload["currency"] = currency
 
         try:
             response = httpx.post(

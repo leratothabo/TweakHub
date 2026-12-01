@@ -76,14 +76,16 @@ def _create_plan(base_url: str, headers: dict, name: str, amount_kobo: int, curr
     return plan_code
 
 
-def setup_paystack_plans(currency: str = "USD") -> dict[str, str]:
+def setup_paystack_plans(currency: str | None = None) -> dict[str, str]:
     """Returns {plan_key: plan_code} for every entry in SUBSCRIPTION_PLANS
     -- reusing an existing Paystack Plan by name where one is found,
     creating any missing one. Importable so a test can exercise the
     idempotency logic against a monkeypatched httpx without touching a
     real Paystack account."""
     from config import get_settings
-    from services.subscription_service import SUBSCRIPTION_PLANS
+    from services.subscription_service import SUBSCRIPTION_CURRENCY, SUBSCRIPTION_PLANS
+
+    currency = currency or SUBSCRIPTION_CURRENCY
 
     settings = get_settings()
     if not settings.paystack_secret_key:
@@ -97,8 +99,13 @@ def setup_paystack_plans(currency: str = "USD") -> dict[str, str]:
 
     plan_codes: dict[str, str] = {}
     for plan_key, plan in SUBSCRIPTION_PLANS.items():
-        plan_name = f"TweakHub {plan_key.capitalize()} (monthly)"
-        amount_kobo = round(plan["price_usd"] * 100)
+        # Price + currency are part of the name, so changing a price (or the
+        # old USD plans that existed before billing moved to rand) never
+        # silently reuses a plan with the wrong amount — Paystack plans are
+        # looked up by exact name below.
+        price = plan["price_zar"] if currency == "ZAR" else plan["price_usd"]
+        plan_name = f"TweakHub {plan_key.capitalize()} (monthly, {currency} {price:g})"
+        amount_kobo = round(price * 100)
 
         existing = _find_existing_plan(base_url, headers, plan_name)
         if existing:
