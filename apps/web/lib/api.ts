@@ -14,6 +14,10 @@ export interface ToolSummary {
   category: ToolCategory;
   base_credits: number;
   is_async: boolean;
+  /** Whether this tool reads a user-supplied setting (rotate angle,
+   * watermark text, a password, ...) beyond just the uploaded file --
+   * drives whether ToolRouter.tsx shows an options input at all. */
+  needs_options: boolean;
 }
 
 export interface CreditPackage {

@@ -27,6 +27,7 @@ export default function ToolRouter({ token, onRun }: Props) {
   const [category, setCategory] = useState<ToolCategory>("pdf");
   const [tools, setTools] = useState<ToolSummary[]>([]);
   const [selectedTool, setSelectedTool] = useState<string | null>(null);
+  const selectedToolSpec = tools.find((t) => t.name === selectedTool) ?? null;
   const [file, setFile] = useState<File | null>(null);
   const [extraFiles, setExtraFiles] = useState<File[]>([]);
   const [optionsText, setOptionsText] = useState("{}");
@@ -47,10 +48,16 @@ export default function ToolRouter({ token, onRun }: Props) {
   useEffect(() => {
     // Clears the previous tool's run result/status when switching tools,
     // so leftover output from tool A can't be mistaken for tool B's.
+    // Also resets any options JSON typed for the previous tool -- e.g.
+    // pdf_rotate's {"angle": 180} silently carrying over and being
+    // misread as pdf_watermark's options would be a confusing bug now
+    // that the box only shows up per-tool instead of always being there
+    // as a visible reminder of what's in it.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDownloadUrl(null);
     setError(null);
     setStatusText(null);
+    setOptionsText("{}");
   }, [selectedTool]);
 
   async function run() {
@@ -144,16 +151,21 @@ export default function ToolRouter({ token, onRun }: Props) {
             </label>
           )}
 
-          <label style={styles.hint}>
-            Options (JSON) — see docs/engines.md for what this tool reads, e.g.{" "}
-            {"{"}&quot;angle&quot;: 180{"}"}
-            <textarea
-              value={optionsText}
-              onChange={(e) => setOptionsText(e.target.value)}
-              rows={2}
-              style={styles.textarea}
-            />
-          </label>
+          {selectedToolSpec?.needs_options && (
+            // The exact option keys each tool reads (angle, text, password,
+            // pages, ...) live in docs/engines.md and services/tools_catalog.py's
+            // ToolSpec docstring -- that's an internal reference for
+            // developers, not something to surface as end-user copy here.
+            <label style={styles.hint}>
+              Settings for this tool (JSON)
+              <textarea
+                value={optionsText}
+                onChange={(e) => setOptionsText(e.target.value)}
+                rows={2}
+                style={styles.textarea}
+              />
+            </label>
+          )}
 
           <button disabled={!token || !file || busy} onClick={run} style={styles.runButton}>
             {busy ? "Processing…" : token ? "Run tool" : "Sign in to run"}

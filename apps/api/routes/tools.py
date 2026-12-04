@@ -86,6 +86,7 @@ def get_tools(category: str | None = None):
                 "category": t.category,
                 "base_credits": t.base_credits,
                 "is_async": t.name in ASYNC_TOOL_NAMES,
+                "needs_options": t.needs_options,
             }
             for t in specs
         ],

@@ -27,6 +27,17 @@ Each entry:
   engine        - which engine key in ToolRouter.engines handles it
   base_credits  - baseline credit cost (see credit_service.get_credit_cost)
   engine_op     - operation/format hint passed through to the engine
+  needs_options - whether this tool reads a user-supplied setting from
+                  `options` beyond the internal `tool_name`/`extra_files`
+                  keys (e.g. pdf_rotate's `angle`, pdf_protect's
+                  `password`). Drives whether routes/tools.py's
+                  ToolSummary — and the frontend's options box built on
+                  it — exposes a way to set one at all; tools that don't
+                  need it just process the uploaded file as-is. See
+                  apps/web/components/ToolRouter.tsx for the UI side and
+                  docs/engines.md for the exact option keys each engine
+                  op reads — that reference belongs here, in code, not
+                  surfaced as user-facing copy.
 """
 from __future__ import annotations
 
@@ -41,24 +52,25 @@ class ToolSpec:
     engine: str
     base_credits: int
     engine_op: str
+    needs_options: bool = False
 
 
 TOOLS: list[ToolSpec] = [
     # --- PDF: manipulate (php-pdf) ---
     ToolSpec("pdf_merge", "Merge PDF", "pdf", "manipulate", 5, "merge"),
-    ToolSpec("pdf_split", "Split PDF", "pdf", "manipulate", 3, "split"),
-    ToolSpec("pdf_extract_pages", "Extract Pages", "pdf", "manipulate", 3, "extract_pages"),
-    ToolSpec("pdf_watermark", "Add Watermark", "pdf", "manipulate", 4, "watermark"),
-    ToolSpec("pdf_rotate", "Rotate Pages", "pdf", "manipulate", 2, "rotate"),
-    ToolSpec("pdf_crop", "Crop PDF", "pdf", "manipulate", 3, "crop"),
-    ToolSpec("pdf_add_page_numbers", "Add Page Numbers", "pdf", "manipulate", 2, "page_numbers"),
-    ToolSpec("pdf_protect", "Password Protect PDF", "pdf", "manipulate", 4, "protect"),
-    ToolSpec("pdf_unlock", "Remove PDF Password", "pdf", "manipulate", 4, "unlock"),
+    ToolSpec("pdf_split", "Split PDF", "pdf", "manipulate", 3, "split", needs_options=True),
+    ToolSpec("pdf_extract_pages", "Extract Pages", "pdf", "manipulate", 3, "extract_pages", needs_options=True),
+    ToolSpec("pdf_watermark", "Add Watermark", "pdf", "manipulate", 4, "watermark", needs_options=True),
+    ToolSpec("pdf_rotate", "Rotate Pages", "pdf", "manipulate", 2, "rotate", needs_options=True),
+    ToolSpec("pdf_crop", "Crop PDF", "pdf", "manipulate", 3, "crop", needs_options=True),
+    ToolSpec("pdf_add_page_numbers", "Add Page Numbers", "pdf", "manipulate", 2, "page_numbers", needs_options=True),
+    ToolSpec("pdf_protect", "Password Protect PDF", "pdf", "manipulate", 4, "protect", needs_options=True),
+    ToolSpec("pdf_unlock", "Remove PDF Password", "pdf", "manipulate", 4, "unlock", needs_options=True),
     ToolSpec("pdf_sign", "Sign PDF", "pdf", "manipulate", 6, "sign"),
     ToolSpec("pdf_redact", "Redact PDF", "pdf", "manipulate", 6, "redact"),
     ToolSpec("pdf_repair", "Repair PDF", "pdf", "manipulate", 5, "repair"),
     ToolSpec("pdf_compress", "Compress PDF", "pdf", "manipulate", 8, "compress"),
-    ToolSpec("pdf_organize", "Organize / Reorder Pages", "pdf", "manipulate", 3, "organize"),
+    ToolSpec("pdf_organize", "Organize / Reorder Pages", "pdf", "manipulate", 3, "organize", needs_options=True),
     ToolSpec("pdf_to_pdfa", "Convert to PDF/A", "pdf", "manipulate", 6, "pdfa"),
     # --- PDF: edit (PDFEditor, client-side + server flatten) ---
     ToolSpec("pdf_edit", "Edit PDF", "pdf", "edit", 6, "flatten"),
@@ -97,17 +109,17 @@ TOOLS: list[ToolSpec] = [
     ToolSpec("text_to_pdf", "Text to PDF", "pdf", "convert", 3, "target_format=pdf"),
     ToolSpec("pdf_compare", "Compare Two PDFs", "pdf", "convert", 6, "compare"),
     # --- Image (AVX) ---
-    ToolSpec("image_convert", "Convert Image Format", "image", "convert", 5, "target_format"),
-    ToolSpec("image_resize", "Resize Image", "image", "convert", 3, "resize"),
-    ToolSpec("image_compress", "Compress Image", "image", "convert", 4, "compress"),
-    ToolSpec("image_crop", "Crop Image", "image", "convert", 2, "crop"),
+    ToolSpec("image_convert", "Convert Image Format", "image", "convert", 5, "target_format", needs_options=True),
+    ToolSpec("image_resize", "Resize Image", "image", "convert", 3, "resize", needs_options=True),
+    ToolSpec("image_compress", "Compress Image", "image", "convert", 4, "compress", needs_options=True),
+    ToolSpec("image_crop", "Crop Image", "image", "convert", 2, "crop", needs_options=True),
     ToolSpec("image_to_pdf", "Image(s) to PDF", "image", "convert", 5, "target_format=pdf"),
     ToolSpec("image_bg_remove", "Remove Background", "image", "convert", 12, "bg_remove"),
-    ToolSpec("image_watermark", "Watermark Image", "image", "convert", 3, "watermark"),
-    ToolSpec("image_rotate", "Rotate Image", "image", "convert", 2, "rotate"),
+    ToolSpec("image_watermark", "Watermark Image", "image", "convert", 3, "watermark", needs_options=True),
+    ToolSpec("image_rotate", "Rotate Image", "image", "convert", 2, "rotate", needs_options=True),
     ToolSpec("heic_to_jpg", "HEIC to JPG", "image", "convert", 4, "target_format=jpg"),
-    ToolSpec("svg_to_png", "SVG to PNG", "image", "convert", 3, "target_format=png"),
-    ToolSpec("webp_convert", "WebP Converter", "image", "convert", 3, "target_format"),
+    ToolSpec("svg_to_png", "SVG to PNG", "image", "convert", 3, "target_format=png", needs_options=True),
+    ToolSpec("webp_convert", "WebP Converter", "image", "convert", 3, "target_format", needs_options=True),
     # --- Image: specific named format pairs (reuse _image_convert — see
     # tools_catalog.py's module docstring for why these aren't just
     # aliases of image_convert) ---
@@ -161,13 +173,13 @@ TOOLS: list[ToolSpec] = [
     ToolSpec("avif_to_webp", "AVIF to WebP", "image", "convert", 4, "target_format=webp"),
     # --- Video (AVX) ---
     ToolSpec("video_compress", "Compress Video", "video", "convert", 30, "compress"),
-    ToolSpec("video_convert", "Convert Video Format", "video", "convert", 20, "target_format"),
-    ToolSpec("video_trim", "Trim / Cut Video", "video", "convert", 15, "trim"),
+    ToolSpec("video_convert", "Convert Video Format", "video", "convert", 20, "target_format", needs_options=True),
+    ToolSpec("video_trim", "Trim / Cut Video", "video", "convert", 15, "trim", needs_options=True),
     ToolSpec("video_to_gif", "Video to GIF", "video", "convert", 15, "target_format=gif"),
     ToolSpec("video_extract_audio", "Extract Audio from Video", "video", "convert", 10, "extract_audio"),
     ToolSpec("video_merge", "Merge Videos", "video", "convert", 25, "merge"),
-    ToolSpec("video_resize", "Resize / Change Resolution", "video", "convert", 20, "resize"),
-    ToolSpec("video_watermark", "Watermark Video", "video", "convert", 20, "watermark"),
+    ToolSpec("video_resize", "Resize / Change Resolution", "video", "convert", 20, "resize", needs_options=True),
+    ToolSpec("video_watermark", "Watermark Video", "video", "convert", 20, "watermark", needs_options=True),
     ToolSpec("video_mute", "Remove Audio from Video", "video", "convert", 10, "mute"),
     ToolSpec("subtitle_burn", "Burn Subtitles into Video", "video", "convert", 20, "burn_subtitles"),
     # --- Video: specific named format pairs (reuse _video_convert; ffmpeg
@@ -219,9 +231,9 @@ TOOLS: list[ToolSpec] = [
     ToolSpec("ts_to_mp3", "TS to MP3", "video", "convert", 10, "extract_audio"),
     ToolSpec("m4v_to_mp3", "M4V to MP3", "video", "convert", 10, "extract_audio"),
     # --- Audio (AVX) ---
-    ToolSpec("audio_convert", "Convert Audio Format", "audio", "convert", 5, "target_format"),
-    ToolSpec("audio_compress", "Compress Audio", "audio", "convert", 5, "compress"),
-    ToolSpec("audio_trim", "Trim Audio", "audio", "convert", 4, "trim"),
+    ToolSpec("audio_convert", "Convert Audio Format", "audio", "convert", 5, "target_format", needs_options=True),
+    ToolSpec("audio_compress", "Compress Audio", "audio", "convert", 5, "compress", needs_options=True),
+    ToolSpec("audio_trim", "Trim Audio", "audio", "convert", 4, "trim", needs_options=True),
     ToolSpec("audio_merge", "Merge Audio Files", "audio", "convert", 6, "merge"),
     ToolSpec("audio_normalize", "Normalize Audio Volume", "audio", "convert", 5, "normalize"),
     ToolSpec("audio_to_text", "Transcribe Audio to Text", "audio", "convert", 25, "transcribe"),
