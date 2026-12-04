@@ -117,7 +117,7 @@ function extOf(name?: string, type?: string): string {
 /** Checkerboard behind images so transparency (e.g. background removal) is visible. */
 const checker: React.CSSProperties = {
   backgroundImage:
-    "linear-gradient(45deg,#2a2f3c 25%,transparent 25%),linear-gradient(-45deg,#2a2f3c 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2a2f3c 75%),linear-gradient(-45deg,transparent 75%,#2a2f3c 75%)",
+    "linear-gradient(45deg,#e9ecf2 25%,transparent 25%),linear-gradient(-45deg,#e9ecf2 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e9ecf2 75%),linear-gradient(-45deg,transparent 75%,#e9ecf2 75%)",
   backgroundSize: "16px 16px",
   backgroundPosition: "0 0,0 8px,8px -8px,-8px 0",
 };

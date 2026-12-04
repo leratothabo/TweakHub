@@ -185,7 +185,7 @@ const styles: Record<string, React.CSSProperties> = {
     borderRadius: 8,
     border: "none",
     background: "var(--accent-2)",
-    color: "#12151c",
+    color: "var(--on-accent)",
     fontWeight: 700,
   },
   linkButton: {

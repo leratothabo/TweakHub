@@ -265,6 +265,20 @@ multipliers (1.5x over 50MB, 2x over 100MB) are applied in
 `apps/api/services/credit_service.py::get_credit_cost` — see
 `apps/api/tests/test_credit_service.py` for the exact numbers.
 
+## Website structure
+
+- `/` homepage, `/tools` (all tools, filterable), `/tools/<slug>` — one
+  pre-rendered page per tool (upload → settings + live preview →
+  processing → download), `/pricing`, `/account`, `/signup` (referral links).
+- The website's tool list comes from `apps/web/lib/catalog.json`, generated
+  from `services/tools_catalog.py`. **After adding or renaming a tool, run**
+  `cd apps/api && python -m scripts.export_catalog` — `tests/test_catalog_export.py`
+  fails if you forget. Tools whose engine handler is a stub are exported as
+  `available: false` and shown as "Coming soon".
+- Per-tool settings live in `apps/web/lib/toolOptions.ts` (same keys the
+  engines read); descriptions, accepted file types and suggestions in
+  `apps/web/lib/catalog.ts`.
+
 ## Before you add tool #99
 
 `docs/engines.md` explains which of the five engines (`pdf_manipulate`,

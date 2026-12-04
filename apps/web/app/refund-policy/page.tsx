@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Logo from "@/components/Logo";
 
 export const metadata = {
   title: "Refund Policy — TweakHub",
@@ -18,9 +17,6 @@ export const metadata = {
 export default function RefundPolicyPage() {
   return (
     <main className="legal-doc">
-      <Link href="/" style={{ display: "inline-block", marginBottom: 32 }}>
-        <Logo size={28} />
-      </Link>
       <h1>Refund &amp; Cancellation Policy</h1>
       <p className="legal-updated">Last updated: 4 September 2026</p>
 

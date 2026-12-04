@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AuthPanel from "@/components/AuthPanel";
+import { useAuth } from "@/lib/auth";
 import Logo from "@/components/Logo";
 import { api, ApiError, PendingBankTransfer, PendingReview, StatementPreview, StatementMatchStatus } from "@/lib/api";
 
@@ -27,12 +27,13 @@ function rand(value: number | null): string {
  *
  * Not linked from anywhere in the main app on purpose — reachable only by
  * URL, gated server-side by User.is_admin (there's no self-service way to
- * grant that flag; set it directly in the database). Reuses AuthPanel for
+ * grant that flag; set it directly in the database). Uses the site-wide sign-in (lib/auth.tsx) for
  * sign-in rather than assuming a token from the main page's React state,
  * since this is a separate page load with none of that in-memory state.
  */
 export default function AdminPage() {
-  const [token, setToken] = useState<string | null>(null);
+  // Shares the site-wide sign-in (lib/auth.tsx) — same account as the rest of the site.
+  const { token, openAuth } = useAuth();
   const [pending, setPending] = useState<PendingBankTransfer[] | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,7 +78,7 @@ export default function AdminPage() {
     // Fetches (and sets state from) the pending list whenever a token
     // becomes available — a sign-in, not a re-render loop, since `token`
     // only changes on sign-in/out. Same "fetch on dependency change"
-    // shape as ToolRouter.tsx's effects.
+    // shape as the other data-loading effects in this app.
     if (token) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       loadPending(token);
@@ -192,7 +193,9 @@ export default function AdminPage() {
           <p style={{ color: "var(--text-muted)", fontSize: 14, marginBottom: 16 }}>
             Sign in with an admin account to review pending bank transfers.
           </p>
-          <AuthPanel onAuthenticated={setToken} />
+          <button className="btn btn-primary" onClick={() => openAuth("login")}>
+            Sign in
+          </button>
         </div>
       )}
 
@@ -433,7 +436,7 @@ const styles: Record<string, React.CSSProperties> = {
     borderRadius: 8,
     border: "none",
     background: "var(--accent)",
-    color: "#12151c",
+    color: "var(--on-accent)",
     fontWeight: 700,
     fontSize: 13,
   },

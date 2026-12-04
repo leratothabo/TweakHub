@@ -250,6 +250,54 @@ export const api = {
     return toJobResult(await res.json());
   },
 
+  /**
+   * Same request as processTool(), but via XMLHttpRequest so the caller can
+   * show real upload progress (fetch() can't report upload progress).
+   * `onUploadProgress` gets 0..1; it's called with 1 once the upload is
+   * done and the server is processing.
+   */
+  processToolWithProgress(
+    toolName: string,
+    file: File,
+    token: string,
+    options: Record<string, unknown>,
+    extraFiles: File[],
+    onUploadProgress: (fraction: number) => void
+  ): Promise<JobResult> {
+    const formData = new FormData();
+    formData.append("file", file);
+    for (const f of extraFiles) formData.append("extra_files", f);
+    formData.append("options", JSON.stringify(options));
+
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `${API_URL}/api/tools/${toolName}/process`);
+      xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) onUploadProgress(e.loaded / e.total);
+      };
+      xhr.upload.onload = () => onUploadProgress(1);
+      xhr.onerror = () => reject(new Error("Network error — check your connection and try again."));
+      xhr.onload = () => {
+        let body: Record<string, unknown> = {};
+        try {
+          body = JSON.parse(xhr.responseText || "{}");
+        } catch {
+          /* non-JSON error page (e.g. a proxy 502/413) */
+        }
+        if (xhr.status === 200 || xhr.status === 202) return resolve(toJobResult(body));
+        const detail =
+          typeof body.detail === "string"
+            ? body.detail
+            : xhr.status === 413
+              ? "This file is too big for your plan."
+              : `Request failed (${xhr.status})`;
+        reject(new ApiError(detail, xhr.status));
+      };
+      xhr.send(formData);
+    });
+  },
+
   /** Current status of a job — poll this for a result whose isAsync was true. */
   async getJob(jobId: string, token: string): Promise<JobResult> {
     return toJobResult(await handle(await fetch(`${API_URL}/api/jobs/${jobId}`, { headers: authHeaders(token) })));

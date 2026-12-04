@@ -3,7 +3,6 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Logo from "@/components/Logo";
 import { api } from "@/lib/api";
 
 function UnsubscribeInner() {
@@ -28,9 +27,6 @@ function UnsubscribeInner() {
 
   return (
     <main className="container" style={{ paddingTop: 80, textAlign: "center" }}>
-      <div style={{ display: "flex", justifyContent: "center", marginBottom: 24 }}>
-        <Logo />
-      </div>
       <h1 style={{ fontSize: 22 }}>Unsubscribe</h1>
       <p style={{ color: status === "error" ? "var(--danger)" : "var(--success)" }}>{message}</p>
       <Link href="/" style={{ color: "var(--accent-2)" }}>

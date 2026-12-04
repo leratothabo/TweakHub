@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, MyReview, PublicReview } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 
 /** Five-star display, with an optional fractional fill (e.g. 4.3) for
  * the aggregate average — built from two stacked star rows rather than
@@ -44,7 +45,7 @@ function StarRating({
     );
   }
 
-  const fillPercent = Math.max(0, Math.min(5, value)) / 5 * 100;
+  const fillPercent = (Math.max(0, Math.min(5, value)) / 5) * 100;
   return (
     <span style={{ position: "relative", display: "inline-block", fontSize: size, lineHeight: 1 }} aria-hidden="true">
       <span style={{ color: "var(--border)" }}>★★★★★</span>
@@ -65,16 +66,15 @@ function StarRating({
   );
 }
 
-interface Props {
-  token: string | null;
-}
-
-/** Public review list + average (visible to everyone, no sign-in
- * needed) with a submit/edit form underneath for whoever's signed in.
- * New and edited reviews sit unapproved until an admin reviews them
- * (routes/admin.py) — this component shows that pending state honestly
- * rather than implying the review is already live. */
-export default function Reviews({ token }: Props) {
+/** Public review list + average (visible to everyone, no sign-in needed)
+ * with a submit/edit form underneath for whoever's signed in — reads the
+ * site-wide sign-in (lib/auth.tsx) itself rather than taking a token prop,
+ * since its parent (the homepage) is a server component. New and edited
+ * reviews sit unapproved until an admin reviews them (routes/admin.py) —
+ * this honestly shows that pending state rather than implying the review
+ * is already live. */
+export default function Reviews() {
+  const { token, ready, openAuth } = useAuth();
   const [reviews, setReviews] = useState<PublicReview[]>([]);
   const [averageRating, setAverageRating] = useState<number | null>(null);
   const [count, setCount] = useState(0);
@@ -137,102 +137,67 @@ export default function Reviews({ token }: Props) {
 
   return (
     <div>
-      <div style={styles.summaryRow}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 24 }}>
         {averageRating !== null ? (
           <>
-            <StarRating value={averageRating} size={24} />
-            <span style={styles.summaryText}>
+            <StarRating value={averageRating} size={26} />
+            <span style={{ fontSize: 15, color: "var(--text-muted)" }}>
               {averageRating.toFixed(1)} out of 5 · {count} review{count === 1 ? "" : "s"}
             </span>
           </>
         ) : (
-          <span style={styles.summaryText}>No reviews yet — be the first.</span>
+          <span style={{ fontSize: 15, color: "var(--text-muted)" }}>No reviews yet — be the first.</span>
         )}
       </div>
 
       {reviews.length > 0 && (
-        <div style={styles.list}>
+        <div className="features" style={{ marginBottom: 28 }}>
           {reviews.map((review) => (
-            <div key={review.id} style={styles.reviewCard}>
-              <div style={styles.reviewHeader}>
-                <StarRating value={review.rating} size={16} />
-                <span style={styles.reviewerName}>{review.reviewer_name}</span>
-              </div>
-              {review.comment && <p style={styles.reviewComment}>{review.comment}</p>}
+            <div key={review.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <StarRating value={review.rating} size={16} />
+              {review.comment && <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>{review.comment}</p>}
+              <span style={{ fontSize: 13, fontWeight: 700, color: "var(--text-muted)" }}>{review.reviewer_name}</span>
             </div>
           ))}
         </div>
       )}
 
+      {ready && !token && (
+        <div className="card" style={{ maxWidth: 480 }}>
+          <p style={{ margin: "0 0 12px", fontSize: 14, color: "var(--text-muted)" }}>Used TweakHub? Tell us about it.</p>
+          <button className="btn btn-secondary" onClick={() => openAuth("login")}>
+            Sign in to leave a review
+          </button>
+        </div>
+      )}
+
       {token && (
-        <div style={styles.formCard}>
-          <p style={styles.formLabel}>{myReview ? "Update your review" : "Leave a review"}</p>
+        <div className="card" style={{ maxWidth: 480 }}>
+          <p style={{ margin: "0 0 12px", fontSize: 14, fontWeight: 700 }}>{myReview ? "Update your review" : "Leave a review"}</p>
           <StarRating value={draftRating} onRate={setDraftRating} size={28} />
-          <textarea
-            value={draftComment}
-            onChange={(e) => setDraftComment(e.target.value)}
-            placeholder="What was your experience like? (optional)"
-            rows={3}
-            style={styles.textarea}
-          />
-          <button disabled={busy || draftRating < 1} onClick={submit} style={styles.submitButton}>
+          <label className="field" style={{ marginTop: 14 }}>
+            <span className="field__label">Comment (optional)</span>
+            <textarea
+              className="textarea"
+              value={draftComment}
+              onChange={(e) => setDraftComment(e.target.value)}
+              placeholder="What was your experience like?"
+              rows={3}
+            />
+          </label>
+          <button className="btn btn-primary" disabled={busy || draftRating < 1} onClick={submit}>
             {busy ? "Submitting…" : myReview ? "Update review" : "Submit review"}
           </button>
           {myReview && (
-            <p style={styles.pendingNote}>
+            <p className="field__help" style={{ marginTop: 10 }}>
               {myReview.is_approved
                 ? "Your review is live above."
                 : "Thanks! Your review is awaiting a quick approval before it shows publicly."}
             </p>
           )}
-          {error && <p style={{ color: "var(--danger)", fontSize: 13, margin: "8px 0 0" }}>{error}</p>}
+          {error && <p className="alert alert--error">{error}</p>}
         </div>
       )}
     </div>
   );
 }
-
-const styles: Record<string, React.CSSProperties> = {
-  summaryRow: { display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 20 },
-  summaryText: { fontSize: 14, color: "var(--text-muted)" },
-  list: { display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 },
-  reviewCard: {
-    padding: 16,
-    background: "var(--surface)",
-    border: "1px solid var(--border)",
-    borderRadius: "var(--radius)",
-  },
-  reviewHeader: { display: "flex", alignItems: "center", gap: 10, marginBottom: 6 },
-  reviewerName: { fontSize: 13, fontWeight: 700, color: "var(--text-muted)" },
-  reviewComment: { margin: 0, fontSize: 14, lineHeight: 1.5 },
-  formCard: {
-    padding: 20,
-    background: "var(--surface)",
-    border: "1px solid var(--border)",
-    borderRadius: "var(--radius)",
-  },
-  formLabel: { margin: "0 0 10px", fontSize: 14, fontWeight: 700 },
-  textarea: {
-    display: "block",
-    width: "100%",
-    marginTop: 12,
-    padding: 10,
-    borderRadius: 8,
-    border: "1px solid var(--border)",
-    background: "var(--bg)",
-    color: "var(--text)",
-    fontSize: 14,
-    fontFamily: "inherit",
-    resize: "vertical",
-  },
-  submitButton: {
-    marginTop: 12,
-    padding: "10px 20px",
-    borderRadius: 8,
-    border: "none",
-    background: "var(--accent)",
-    color: "#12151c",
-    fontWeight: 700,
-  },
-  pendingNote: { margin: "10px 0 0", fontSize: 12, color: "var(--text-muted)" },
-};

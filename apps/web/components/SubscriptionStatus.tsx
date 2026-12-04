@@ -24,6 +24,8 @@ export default function SubscriptionStatus({ token }: { token: string | null }) 
 
   useEffect(() => {
     if (!token) {
+      // Signed out: clear whatever the previous account's subscription was.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSubscription(null);
       setLoaded(false);
       return;

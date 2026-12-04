@@ -1,11 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import Footer from "@/components/Footer";
+import Header from "@/components/site/Header";
+import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
+import "./site.css";
 
 export const metadata: Metadata = {
-  title: "TweakHub — 200+ File Tools",
-  description: "PDF, image, video, audio and document tools built for Africa.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://tweakhub.co.za"),
+  title: {
+    default: "TweakHub — 200+ free online PDF, image, video & audio tools",
+    template: "%s | TweakHub",
+  },
+  description:
+    "Merge, compress and convert PDFs, remove image backgrounds, compress videos and convert audio — 200+ simple online tools built for Africa.",
   manifest: "/manifest.json",
   icons: {
     icon: [
@@ -15,10 +23,11 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
   },
+  openGraph: { siteName: "TweakHub", type: "website" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0d12",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -26,8 +35,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <ServiceWorkerRegister />
-        {children}
-        <Footer />
+        <AuthProvider>
+          <Header />
+          {children}
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );

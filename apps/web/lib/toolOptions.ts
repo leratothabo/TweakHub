@@ -1,12 +1,12 @@
 /**
- * Per-tool option controls for ToolRouter.
+ * Per-tool option controls for the tool pages (components/tool/ToolWorkspace.tsx).
  *
  * Each entry mirrors exactly what the backend engine reads from `options`
  * (apps/api/services/engines/*.py) — same keys, same defaults — so a
  * control here always maps 1:1 onto a real engine parameter. Tools not
  * listed take no options (e.g. the named format pairs like png_to_jpg,
  * whose target format is fixed by the catalog's engine_op). The "Advanced
- * (JSON)" box in ToolRouter still lets anyone pass anything extra.
+ * options" box on the tool page still lets anyone pass anything extra.
  */
 
 export type FieldType = "number" | "text" | "password" | "select" | "pages" | "order";
@@ -218,18 +218,6 @@ export const TOOL_OPTIONS: Record<string, ToolOptionSpec> = {
   },
   audio_normalize: { accept: "audio/*" },
 };
-
-/** Tools whose single input is a PDF/image/video/audio file by naming convention (png_to_jpg, mp4_to_mp3...). */
-export function acceptFor(toolName: string): string | undefined {
-  const spec = TOOL_OPTIONS[toolName];
-  if (spec?.accept) return spec.accept;
-  const src = toolName.split("_to_")[0];
-  if (src === "pdf") return PDF_ACCEPT;
-  if (IMAGE_FORMATS.includes(src) || src === "jpg" || src === "heic" || src === "svg") return IMAGE_ACCEPT;
-  if (VIDEO_FORMATS.includes(src)) return "video/*";
-  if (AUDIO_FORMATS.includes(src)) return "audio/*";
-  return undefined;
-}
 
 export function specFor(toolName: string): ToolOptionSpec {
   return TOOL_OPTIONS[toolName] ?? {};

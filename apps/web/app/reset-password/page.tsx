@@ -3,7 +3,6 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Logo from "@/components/Logo";
 import { api } from "@/lib/api";
 
 function RequestResetForm() {
@@ -34,7 +33,7 @@ function RequestResetForm() {
       />
       <button
         type="submit"
-        style={{ padding: "8px 16px", borderRadius: 8, border: "none", background: "var(--accent-2)", color: "#12151c", fontWeight: 700 }}
+        style={{ padding: "8px 16px", borderRadius: 8, border: "none", background: "var(--accent-2)", color: "var(--on-accent)", fontWeight: 700 }}
       >
         Send reset link
       </button>
@@ -78,7 +77,7 @@ function ConfirmResetForm({ token }: { token: string }) {
       />
       <button
         type="submit"
-        style={{ padding: "8px 16px", borderRadius: 8, border: "none", background: "var(--accent)", color: "#12151c", fontWeight: 700 }}
+        style={{ padding: "8px 16px", borderRadius: 8, border: "none", background: "var(--accent)", color: "var(--on-accent)", fontWeight: 700 }}
       >
         Reset password
       </button>
@@ -94,9 +93,6 @@ function ResetPasswordInner() {
 
   return (
     <main className="container" style={{ paddingTop: 80, textAlign: "center" }}>
-      <div style={{ display: "flex", justifyContent: "center", marginBottom: 24 }}>
-        <Logo />
-      </div>
       <h1 style={{ fontSize: 22, marginBottom: 24 }}>Reset your password</h1>
       {token ? <ConfirmResetForm token={token} /> : <RequestResetForm />}
       <p style={{ marginTop: 24 }}>

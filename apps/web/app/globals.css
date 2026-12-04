@@ -1,20 +1,35 @@
+/* ------------------------------------------------------------------
+   Design tokens — light theme, built around the logo's orange + teal.
+   --accent is the darker brand orange used for buttons/links so white
+   text on it passes WCAG AA (4.5:1); --brand is the logo's bright orange
+   for decoration only (never behind text).
+------------------------------------------------------------------- */
 :root {
-  --bg: #0b0d12;
-  --surface: #12151c;
-  --surface-2: #191d27;
-  --border: #262b38;
-  --text: #f2f4f8;
-  --text-muted: #9aa3b5;
-  /* --text (#f2f4f8) on either accent is ~2.3:1 — fails WCAG AA (4.5:1).
-     Every button in this app that uses --accent/--accent-2 as a
-     background pairs it with --surface (#12151c) as the text color
-     instead (~7.5:1, comfortably past AA) — do the same for any new
-     one rather than falling back to the inherited --text white. */
-  --accent: #ff7a3d;
-  --accent-2: #4dd0e1;
-  --success: #4ade80;
-  --danger: #f87171;
+  --bg: #ffffff;
+  --bg-soft: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #f2f4f8;
+  --border: #e4e7ee;
+  --border-strong: #cfd5e0;
+  --text: #111827;
+  --text-muted: #5b6475;
+  --brand: #ff7a3d;
+  --brand-2: #4dd0e1;
+  --accent: #cf4a12;
+  --accent-hover: #b53f0e;
+  --accent-soft: #fff1e9;
+  --accent-2: #0e7490;
+  --on-accent: #ffffff;
+  --success: #15803d;
+  --success-soft: #e9f7ee;
+  --danger: #c81e1e;
+  --danger-soft: #fdecec;
   --radius: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.06);
+  --shadow: 0 4px 16px rgba(17, 24, 39, 0.08);
+  --shadow-lg: 0 18px 48px rgba(17, 24, 39, 0.14);
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 * {
@@ -27,7 +42,18 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
 }
 
 a {
@@ -39,10 +65,34 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  cursor: not-allowed;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(207, 74, 18, 0.45);
+  outline-offset: 2px;
+}
+
 .container {
-  max-width: 1080px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 20px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* Long-form legal/policy pages (terms, privacy, refund policy, acceptable

@@ -1,0 +1,1865 @@
+[
+ {
+  "name": "pdf_merge",
+  "slug": "pdf-merge",
+  "label": "Merge PDF",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_split",
+  "slug": "pdf-split",
+  "label": "Split PDF",
+  "category": "pdf",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_extract_pages",
+  "slug": "pdf-extract-pages",
+  "label": "Extract Pages",
+  "category": "pdf",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_watermark",
+  "slug": "pdf-watermark",
+  "label": "Add Watermark",
+  "category": "pdf",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_rotate",
+  "slug": "pdf-rotate",
+  "label": "Rotate Pages",
+  "category": "pdf",
+  "base_credits": 2,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_crop",
+  "slug": "pdf-crop",
+  "label": "Crop PDF",
+  "category": "pdf",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_add_page_numbers",
+  "slug": "pdf-add-page-numbers",
+  "label": "Add Page Numbers",
+  "category": "pdf",
+  "base_credits": 2,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_protect",
+  "slug": "pdf-protect",
+  "label": "Password Protect PDF",
+  "category": "pdf",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_unlock",
+  "slug": "pdf-unlock",
+  "label": "Remove PDF Password",
+  "category": "pdf",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_sign",
+  "slug": "pdf-sign",
+  "label": "Sign PDF",
+  "category": "pdf",
+  "base_credits": 6,
+  "is_async": false,
+  "available": false
+ },
+ {
+  "name": "pdf_redact",
+  "slug": "pdf-redact",
+  "label": "Redact PDF",
+  "category": "pdf",
+  "base_credits": 6,
+  "is_async": false,
+  "available": false
+ },
+ {
+  "name": "pdf_repair",
+  "slug": "pdf-repair",
+  "label": "Repair PDF",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_compress",
+  "slug": "pdf-compress",
+  "label": "Compress PDF",
+  "category": "pdf",
+  "base_credits": 8,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_organize",
+  "slug": "pdf-organize",
+  "label": "Organize / Reorder Pages",
+  "category": "pdf",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_to_pdfa",
+  "slug": "pdf-to-pdfa",
+  "label": "Convert to PDF/A",
+  "category": "pdf",
+  "base_credits": 6,
+  "is_async": false,
+  "available": false
+ },
+ {
+  "name": "pdf_edit",
+  "slug": "pdf-edit",
+  "label": "Edit PDF",
+  "category": "pdf",
+  "base_credits": 6,
+  "is_async": false,
+  "available": false
+ },
+ {
+  "name": "pdf_annotate",
+  "slug": "pdf-annotate",
+  "label": "Annotate PDF",
+  "category": "pdf",
+  "base_credits": 4,
+  "is_async": false,
+  "available": false
+ },
+ {
+  "name": "pdf_fill_form",
+  "slug": "pdf-fill-form",
+  "label": "Fill PDF Form",
+  "category": "pdf",
+  "base_credits": 4,
+  "is_async": false,
+  "available": false
+ },
+ {
+  "name": "pdf_to_word",
+  "slug": "pdf-to-word",
+  "label": "PDF to Word",
+  "category": "document",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "word_to_pdf",
+  "slug": "word-to-pdf",
+  "label": "Word to PDF",
+  "category": "document",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "html_to_pdf",
+  "slug": "html-to-pdf",
+  "label": "HTML to PDF",
+  "category": "document",
+  "base_credits": 8,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "pdf_to_html",
+  "slug": "pdf-to-html",
+  "label": "PDF to HTML",
+  "category": "document",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "markdown_to_pdf",
+  "slug": "markdown-to-pdf",
+  "label": "Markdown to PDF",
+  "category": "document",
+  "base_credits": 6,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "pdf_to_markdown",
+  "slug": "pdf-to-markdown",
+  "label": "PDF to Markdown",
+  "category": "document",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "ocr_extract",
+  "slug": "ocr-extract",
+  "label": "OCR: Scanned PDF to Searchable",
+  "category": "pdf",
+  "base_credits": 20,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "invoice_generator",
+  "slug": "invoice-generator",
+  "label": "Generate Invoice PDF",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "certificate_generator",
+  "slug": "certificate-generator",
+  "label": "Generate Certificate PDF",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "report_generator",
+  "slug": "report-generator",
+  "label": "Generate Report PDF",
+  "category": "pdf",
+  "base_credits": 8,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_to_jpg",
+  "slug": "pdf-to-jpg",
+  "label": "PDF to JPG",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "jpg_to_pdf",
+  "slug": "jpg-to-pdf",
+  "label": "JPG to PDF",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "png_to_pdf",
+  "slug": "png-to-pdf",
+  "label": "PNG to PDF",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "webp_to_pdf",
+  "slug": "webp-to-pdf",
+  "label": "WebP to PDF",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "gif_to_pdf",
+  "slug": "gif-to-pdf",
+  "label": "GIF to PDF",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "bmp_to_pdf",
+  "slug": "bmp-to-pdf",
+  "label": "BMP to PDF",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "tiff_to_pdf",
+  "slug": "tiff-to-pdf",
+  "label": "TIFF to PDF",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_to_png",
+  "slug": "pdf-to-png",
+  "label": "PDF to PNG",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_to_tiff",
+  "slug": "pdf-to-tiff",
+  "label": "PDF to TIFF",
+  "category": "pdf",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_to_excel",
+  "slug": "pdf-to-excel",
+  "label": "PDF to Excel",
+  "category": "document",
+  "base_credits": 15,
+  "is_async": true,
+  "available": false
+ },
+ {
+  "name": "excel_to_pdf",
+  "slug": "excel-to-pdf",
+  "label": "Excel to PDF",
+  "category": "document",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "pdf_to_ppt",
+  "slug": "pdf-to-ppt",
+  "label": "PDF to PowerPoint",
+  "category": "document",
+  "base_credits": 15,
+  "is_async": true,
+  "available": false
+ },
+ {
+  "name": "ppt_to_pdf",
+  "slug": "ppt-to-pdf",
+  "label": "PowerPoint to PDF",
+  "category": "document",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "pdf_to_text",
+  "slug": "pdf-to-text",
+  "label": "PDF to Text",
+  "category": "pdf",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "text_to_pdf",
+  "slug": "text-to-pdf",
+  "label": "Text to PDF",
+  "category": "pdf",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "pdf_compare",
+  "slug": "pdf-compare",
+  "label": "Compare Two PDFs",
+  "category": "pdf",
+  "base_credits": 6,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "image_convert",
+  "slug": "image-convert",
+  "label": "Convert Image Format",
+  "category": "image",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "image_resize",
+  "slug": "image-resize",
+  "label": "Resize Image",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "image_compress",
+  "slug": "image-compress",
+  "label": "Compress Image",
+  "category": "image",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "image_crop",
+  "slug": "image-crop",
+  "label": "Crop Image",
+  "category": "image",
+  "base_credits": 2,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "image_to_pdf",
+  "slug": "image-to-pdf",
+  "label": "Image(s) to PDF",
+  "category": "image",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "image_bg_remove",
+  "slug": "image-bg-remove",
+  "label": "Remove Background",
+  "category": "image",
+  "base_credits": 12,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "image_watermark",
+  "slug": "image-watermark",
+  "label": "Watermark Image",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "image_rotate",
+  "slug": "image-rotate",
+  "label": "Rotate Image",
+  "category": "image",
+  "base_credits": 2,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "heic_to_jpg",
+  "slug": "heic-to-jpg",
+  "label": "HEIC to JPG",
+  "category": "image",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "svg_to_png",
+  "slug": "svg-to-png",
+  "label": "SVG to PNG",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "webp_convert",
+  "slug": "webp-convert",
+  "label": "WebP Converter",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "png_to_jpg",
+  "slug": "png-to-jpg",
+  "label": "PNG to JPG",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "jpg_to_png",
+  "slug": "jpg-to-png",
+  "label": "JPG to PNG",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "png_to_webp",
+  "slug": "png-to-webp",
+  "label": "PNG to WebP",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "webp_to_png",
+  "slug": "webp-to-png",
+  "label": "WebP to PNG",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "bmp_to_png",
+  "slug": "bmp-to-png",
+  "label": "BMP to PNG",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "png_to_bmp",
+  "slug": "png-to-bmp",
+  "label": "PNG to BMP",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "tiff_to_png",
+  "slug": "tiff-to-png",
+  "label": "TIFF to PNG",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "png_to_tiff",
+  "slug": "png-to-tiff",
+  "label": "PNG to TIFF",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "gif_to_png",
+  "slug": "gif-to-png",
+  "label": "GIF to PNG",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "jpg_to_webp",
+  "slug": "jpg-to-webp",
+  "label": "JPG to WebP",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "jpg_to_gif",
+  "slug": "jpg-to-gif",
+  "label": "JPG to GIF",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "jpg_to_bmp",
+  "slug": "jpg-to-bmp",
+  "label": "JPG to BMP",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "jpg_to_tiff",
+  "slug": "jpg-to-tiff",
+  "label": "JPG to TIFF",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "png_to_gif",
+  "slug": "png-to-gif",
+  "label": "PNG to GIF",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "webp_to_jpg",
+  "slug": "webp-to-jpg",
+  "label": "WebP to JPG",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "webp_to_gif",
+  "slug": "webp-to-gif",
+  "label": "WebP to GIF",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "webp_to_bmp",
+  "slug": "webp-to-bmp",
+  "label": "WebP to BMP",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "webp_to_tiff",
+  "slug": "webp-to-tiff",
+  "label": "WebP to TIFF",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "gif_to_jpg",
+  "slug": "gif-to-jpg",
+  "label": "GIF to JPG",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "gif_to_webp",
+  "slug": "gif-to-webp",
+  "label": "GIF to WebP",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "gif_to_bmp",
+  "slug": "gif-to-bmp",
+  "label": "GIF to BMP",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "gif_to_tiff",
+  "slug": "gif-to-tiff",
+  "label": "GIF to TIFF",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "bmp_to_jpg",
+  "slug": "bmp-to-jpg",
+  "label": "BMP to JPG",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "bmp_to_webp",
+  "slug": "bmp-to-webp",
+  "label": "BMP to WebP",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "bmp_to_gif",
+  "slug": "bmp-to-gif",
+  "label": "BMP to GIF",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "bmp_to_tiff",
+  "slug": "bmp-to-tiff",
+  "label": "BMP to TIFF",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "tiff_to_jpg",
+  "slug": "tiff-to-jpg",
+  "label": "TIFF to JPG",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "tiff_to_webp",
+  "slug": "tiff-to-webp",
+  "label": "TIFF to WebP",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "tiff_to_gif",
+  "slug": "tiff-to-gif",
+  "label": "TIFF to GIF",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "tiff_to_bmp",
+  "slug": "tiff-to-bmp",
+  "label": "TIFF to BMP",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "png_to_ico",
+  "slug": "png-to-ico",
+  "label": "PNG to ICO (Favicon)",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "ico_to_png",
+  "slug": "ico-to-png",
+  "label": "ICO to PNG",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "jpg_to_ico",
+  "slug": "jpg-to-ico",
+  "label": "JPG to ICO (Favicon)",
+  "category": "image",
+  "base_credits": 3,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "png_to_avif",
+  "slug": "png-to-avif",
+  "label": "PNG to AVIF",
+  "category": "image",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "avif_to_png",
+  "slug": "avif-to-png",
+  "label": "AVIF to PNG",
+  "category": "image",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "jpg_to_avif",
+  "slug": "jpg-to-avif",
+  "label": "JPG to AVIF",
+  "category": "image",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "avif_to_jpg",
+  "slug": "avif-to-jpg",
+  "label": "AVIF to JPG",
+  "category": "image",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "webp_to_avif",
+  "slug": "webp-to-avif",
+  "label": "WebP to AVIF",
+  "category": "image",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "avif_to_webp",
+  "slug": "avif-to-webp",
+  "label": "AVIF to WebP",
+  "category": "image",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "video_compress",
+  "slug": "video-compress",
+  "label": "Compress Video",
+  "category": "video",
+  "base_credits": 30,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "video_convert",
+  "slug": "video-convert",
+  "label": "Convert Video Format",
+  "category": "video",
+  "base_credits": 20,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "video_trim",
+  "slug": "video-trim",
+  "label": "Trim / Cut Video",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "video_to_gif",
+  "slug": "video-to-gif",
+  "label": "Video to GIF",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "video_extract_audio",
+  "slug": "video-extract-audio",
+  "label": "Extract Audio from Video",
+  "category": "video",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "video_merge",
+  "slug": "video-merge",
+  "label": "Merge Videos",
+  "category": "video",
+  "base_credits": 25,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "video_resize",
+  "slug": "video-resize",
+  "label": "Resize / Change Resolution",
+  "category": "video",
+  "base_credits": 20,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "video_watermark",
+  "slug": "video-watermark",
+  "label": "Watermark Video",
+  "category": "video",
+  "base_credits": 20,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "video_mute",
+  "slug": "video-mute",
+  "label": "Remove Audio from Video",
+  "category": "video",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "subtitle_burn",
+  "slug": "subtitle-burn",
+  "label": "Burn Subtitles into Video",
+  "category": "video",
+  "base_credits": 20,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mp4_to_webm",
+  "slug": "mp4-to-webm",
+  "label": "MP4 to WebM",
+  "category": "video",
+  "base_credits": 18,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "webm_to_mp4",
+  "slug": "webm-to-mp4",
+  "label": "WebM to MP4",
+  "category": "video",
+  "base_credits": 18,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mp4_to_mkv",
+  "slug": "mp4-to-mkv",
+  "label": "MP4 to MKV",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mkv_to_mp4",
+  "slug": "mkv-to-mp4",
+  "label": "MKV to MP4",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mp4_to_mov",
+  "slug": "mp4-to-mov",
+  "label": "MP4 to MOV",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mov_to_mp4",
+  "slug": "mov-to-mp4",
+  "label": "MOV to MP4",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "webm_to_mkv",
+  "slug": "webm-to-mkv",
+  "label": "WebM to MKV",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mkv_to_webm",
+  "slug": "mkv-to-webm",
+  "label": "MKV to WebM",
+  "category": "video",
+  "base_credits": 18,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "webm_to_mov",
+  "slug": "webm-to-mov",
+  "label": "WebM to MOV",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mov_to_webm",
+  "slug": "mov-to-webm",
+  "label": "MOV to WebM",
+  "category": "video",
+  "base_credits": 18,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mkv_to_mov",
+  "slug": "mkv-to-mov",
+  "label": "MKV to MOV",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mov_to_mkv",
+  "slug": "mov-to-mkv",
+  "label": "MOV to MKV",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mp4_to_avi",
+  "slug": "mp4-to-avi",
+  "label": "MP4 to AVI",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "avi_to_mp4",
+  "slug": "avi-to-mp4",
+  "label": "AVI to MP4",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mp4_to_flv",
+  "slug": "mp4-to-flv",
+  "label": "MP4 to FLV",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "flv_to_mp4",
+  "slug": "flv-to-mp4",
+  "label": "FLV to MP4",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mp4_to_wmv",
+  "slug": "mp4-to-wmv",
+  "label": "MP4 to WMV",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "wmv_to_mp4",
+  "slug": "wmv-to-mp4",
+  "label": "WMV to MP4",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mp4_to_ts",
+  "slug": "mp4-to-ts",
+  "label": "MP4 to TS",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "ts_to_mp4",
+  "slug": "ts-to-mp4",
+  "label": "TS to MP4",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mp4_to_m4v",
+  "slug": "mp4-to-m4v",
+  "label": "MP4 to M4V",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "m4v_to_mp4",
+  "slug": "m4v-to-mp4",
+  "label": "M4V to MP4",
+  "category": "video",
+  "base_credits": 15,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mp4_to_mp3",
+  "slug": "mp4-to-mp3",
+  "label": "MP4 to MP3",
+  "category": "video",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mov_to_mp3",
+  "slug": "mov-to-mp3",
+  "label": "MOV to MP3",
+  "category": "video",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "webm_to_mp3",
+  "slug": "webm-to-mp3",
+  "label": "WebM to MP3",
+  "category": "video",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "mkv_to_mp3",
+  "slug": "mkv-to-mp3",
+  "label": "MKV to MP3",
+  "category": "video",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "avi_to_mp3",
+  "slug": "avi-to-mp3",
+  "label": "AVI to MP3",
+  "category": "video",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "flv_to_mp3",
+  "slug": "flv-to-mp3",
+  "label": "FLV to MP3",
+  "category": "video",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "wmv_to_mp3",
+  "slug": "wmv-to-mp3",
+  "label": "WMV to MP3",
+  "category": "video",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "ts_to_mp3",
+  "slug": "ts-to-mp3",
+  "label": "TS to MP3",
+  "category": "video",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "m4v_to_mp3",
+  "slug": "m4v-to-mp3",
+  "label": "M4V to MP3",
+  "category": "video",
+  "base_credits": 10,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "audio_convert",
+  "slug": "audio-convert",
+  "label": "Convert Audio Format",
+  "category": "audio",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "audio_compress",
+  "slug": "audio-compress",
+  "label": "Compress Audio",
+  "category": "audio",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "audio_trim",
+  "slug": "audio-trim",
+  "label": "Trim Audio",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "audio_merge",
+  "slug": "audio-merge",
+  "label": "Merge Audio Files",
+  "category": "audio",
+  "base_credits": 6,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "audio_normalize",
+  "slug": "audio-normalize",
+  "label": "Normalize Audio Volume",
+  "category": "audio",
+  "base_credits": 5,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "audio_to_text",
+  "slug": "audio-to-text",
+  "label": "Transcribe Audio to Text",
+  "category": "audio",
+  "base_credits": 25,
+  "is_async": false,
+  "available": false
+ },
+ {
+  "name": "mp3_to_wav",
+  "slug": "mp3-to-wav",
+  "label": "MP3 to WAV",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "wav_to_mp3",
+  "slug": "wav-to-mp3",
+  "label": "WAV to MP3",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "wav_to_flac",
+  "slug": "wav-to-flac",
+  "label": "WAV to FLAC",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "flac_to_mp3",
+  "slug": "flac-to-mp3",
+  "label": "FLAC to MP3",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "wav_to_ogg",
+  "slug": "wav-to-ogg",
+  "label": "WAV to OGG",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "ogg_to_mp3",
+  "slug": "ogg-to-mp3",
+  "label": "OGG to MP3",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "wav_to_m4a",
+  "slug": "wav-to-m4a",
+  "label": "WAV to M4A (AAC)",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "m4a_to_mp3",
+  "slug": "m4a-to-mp3",
+  "label": "M4A to MP3",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "mp3_to_flac",
+  "slug": "mp3-to-flac",
+  "label": "MP3 to FLAC",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "flac_to_wav",
+  "slug": "flac-to-wav",
+  "label": "FLAC to WAV",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "mp3_to_ogg",
+  "slug": "mp3-to-ogg",
+  "label": "MP3 to OGG",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "ogg_to_wav",
+  "slug": "ogg-to-wav",
+  "label": "OGG to WAV",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "mp3_to_m4a",
+  "slug": "mp3-to-m4a",
+  "label": "MP3 to M4A",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "m4a_to_wav",
+  "slug": "m4a-to-wav",
+  "label": "M4A to WAV",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "flac_to_ogg",
+  "slug": "flac-to-ogg",
+  "label": "FLAC to OGG",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "ogg_to_flac",
+  "slug": "ogg-to-flac",
+  "label": "OGG to FLAC",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "flac_to_m4a",
+  "slug": "flac-to-m4a",
+  "label": "FLAC to M4A",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "m4a_to_flac",
+  "slug": "m4a-to-flac",
+  "label": "M4A to FLAC",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "ogg_to_m4a",
+  "slug": "ogg-to-m4a",
+  "label": "OGG to M4A",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "m4a_to_ogg",
+  "slug": "m4a-to-ogg",
+  "label": "M4A to OGG",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "mp3_to_opus",
+  "slug": "mp3-to-opus",
+  "label": "MP3 to Opus",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "opus_to_mp3",
+  "slug": "opus-to-mp3",
+  "label": "Opus to MP3",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "mp3_to_aac",
+  "slug": "mp3-to-aac",
+  "label": "MP3 to AAC",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "aac_to_mp3",
+  "slug": "aac-to-mp3",
+  "label": "AAC to MP3",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "mp3_to_wma",
+  "slug": "mp3-to-wma",
+  "label": "MP3 to WMA",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "wma_to_mp3",
+  "slug": "wma-to-mp3",
+  "label": "WMA to MP3",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "mp3_to_aiff",
+  "slug": "mp3-to-aiff",
+  "label": "MP3 to AIFF",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "aiff_to_mp3",
+  "slug": "aiff-to-mp3",
+  "label": "AIFF to MP3",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "wav_to_opus",
+  "slug": "wav-to-opus",
+  "label": "WAV to Opus",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "opus_to_wav",
+  "slug": "opus-to-wav",
+  "label": "Opus to WAV",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "wav_to_aac",
+  "slug": "wav-to-aac",
+  "label": "WAV to AAC",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "aac_to_wav",
+  "slug": "aac-to-wav",
+  "label": "AAC to WAV",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "wav_to_wma",
+  "slug": "wav-to-wma",
+  "label": "WAV to WMA",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "wma_to_wav",
+  "slug": "wma-to-wav",
+  "label": "WMA to WAV",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "wav_to_aiff",
+  "slug": "wav-to-aiff",
+  "label": "WAV to AIFF",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "aiff_to_wav",
+  "slug": "aiff-to-wav",
+  "label": "AIFF to WAV",
+  "category": "audio",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "csv_to_xlsx",
+  "slug": "csv-to-xlsx",
+  "label": "CSV to Excel",
+  "category": "document",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "xlsx_to_csv",
+  "slug": "xlsx-to-csv",
+  "label": "Excel to CSV",
+  "category": "document",
+  "base_credits": 4,
+  "is_async": false,
+  "available": true
+ },
+ {
+  "name": "odt_to_pdf",
+  "slug": "odt-to-pdf",
+  "label": "ODT to PDF",
+  "category": "document",
+  "base_credits": 8,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "docx_to_odt",
+  "slug": "docx-to-odt",
+  "label": "DOCX to ODT",
+  "category": "document",
+  "base_credits": 8,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "epub_to_pdf",
+  "slug": "epub-to-pdf",
+  "label": "EPUB to PDF",
+  "category": "document",
+  "base_credits": 10,
+  "is_async": true,
+  "available": false
+ },
+ {
+  "name": "rtf_to_pdf",
+  "slug": "rtf-to-pdf",
+  "label": "RTF to PDF",
+  "category": "document",
+  "base_credits": 6,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "docx_to_txt",
+  "slug": "docx-to-txt",
+  "label": "Word to Plain Text",
+  "category": "document",
+  "base_credits": 5,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "odt_to_docx",
+  "slug": "odt-to-docx",
+  "label": "ODT to Word",
+  "category": "document",
+  "base_credits": 8,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "xlsx_to_ods",
+  "slug": "xlsx-to-ods",
+  "label": "Excel to ODS",
+  "category": "document",
+  "base_credits": 6,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "ods_to_xlsx",
+  "slug": "ods-to-xlsx",
+  "label": "ODS to Excel",
+  "category": "document",
+  "base_credits": 6,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "pptx_to_odp",
+  "slug": "pptx-to-odp",
+  "label": "PowerPoint to ODP",
+  "category": "document",
+  "base_credits": 8,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "odp_to_pptx",
+  "slug": "odp-to-pptx",
+  "label": "ODP to PowerPoint",
+  "category": "document",
+  "base_credits": 8,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "odp_to_pdf",
+  "slug": "odp-to-pdf",
+  "label": "ODP to PDF",
+  "category": "document",
+  "base_credits": 8,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "txt_to_docx",
+  "slug": "txt-to-docx",
+  "label": "Text to Word",
+  "category": "document",
+  "base_credits": 5,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "html_to_docx",
+  "slug": "html-to-docx",
+  "label": "HTML to Word",
+  "category": "document",
+  "base_credits": 6,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "docx_to_html",
+  "slug": "docx-to-html",
+  "label": "Word to HTML",
+  "category": "document",
+  "base_credits": 6,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "odt_to_txt",
+  "slug": "odt-to-txt",
+  "label": "ODT to Plain Text",
+  "category": "document",
+  "base_credits": 5,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "rtf_to_docx",
+  "slug": "rtf-to-docx",
+  "label": "RTF to Word",
+  "category": "document",
+  "base_credits": 6,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "doc_to_pdf",
+  "slug": "doc-to-pdf",
+  "label": "DOC to PDF",
+  "category": "document",
+  "base_credits": 8,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "doc_to_docx",
+  "slug": "doc-to-docx",
+  "label": "DOC to Word (DOCX)",
+  "category": "document",
+  "base_credits": 6,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "xls_to_xlsx",
+  "slug": "xls-to-xlsx",
+  "label": "XLS to Excel (XLSX)",
+  "category": "document",
+  "base_credits": 6,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "xls_to_pdf",
+  "slug": "xls-to-pdf",
+  "label": "XLS to PDF",
+  "category": "document",
+  "base_credits": 8,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "csv_to_pdf",
+  "slug": "csv-to-pdf",
+  "label": "CSV to PDF",
+  "category": "document",
+  "base_credits": 6,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "ods_to_pdf",
+  "slug": "ods-to-pdf",
+  "label": "ODS to PDF",
+  "category": "document",
+  "base_credits": 8,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "rtf_to_txt",
+  "slug": "rtf-to-txt",
+  "label": "RTF to Plain Text",
+  "category": "document",
+  "base_credits": 5,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "rtf_to_odt",
+  "slug": "rtf-to-odt",
+  "label": "RTF to ODT",
+  "category": "document",
+  "base_credits": 6,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "doc_to_txt",
+  "slug": "doc-to-txt",
+  "label": "DOC to Plain Text",
+  "category": "document",
+  "base_credits": 5,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "xls_to_csv",
+  "slug": "xls-to-csv",
+  "label": "XLS to CSV",
+  "category": "document",
+  "base_credits": 5,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "ods_to_csv",
+  "slug": "ods-to-csv",
+  "label": "ODS to CSV",
+  "category": "document",
+  "base_credits": 5,
+  "is_async": true,
+  "available": true
+ },
+ {
+  "name": "csv_to_ods",
+  "slug": "csv-to-ods",
+  "label": "CSV to ODS",
+  "category": "document",
+  "base_credits": 6,
+  "is_async": true,
+  "available": true
+ }
+]
