@@ -8,6 +8,7 @@ from .subscription import Subscription, SubscriptionStatus
 from .subscriber import Subscriber, SubscriberSource, SubscriberStatus
 from .subscriber_list import SubscriberList, SubscriberListMembership, MembershipStatus
 from .campaign import Campaign, CampaignStatus, CampaignRecipient, CampaignRecipientStatus
+from .review import Review
 
 __all__ = [
     "User",
@@ -35,4 +36,5 @@ __all__ = [
     "CampaignStatus",
     "CampaignRecipient",
     "CampaignRecipientStatus",
+    "Review",
 ]

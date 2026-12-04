@@ -25,13 +25,14 @@ from models import (
     PaymentAttempt,
     PaymentMethod,
     PaymentStatus,
+    Review,
     Subscriber,
     SubscriberList,
     SubscriberListMembership,
     SubscriberSource,
     User,
 )
-from services import bank_reconciliation, credit_service, subscriber_service
+from services import bank_reconciliation, credit_service, review_service, subscriber_service
 from services.payment_service import payment_service
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -290,3 +291,32 @@ def remove_subscriber_from_list(
         raise HTTPException(status_code=404, detail="Unknown list or subscriber")
     subscriber_service.remove_from_list(db, subscriber_list, subscriber)
     return {"message": "Removed from list"}
+
+
+# -- Review moderation (services/review_service.py) --------------------
+# Nothing a site visitor submits through POST /api/reviews is publicly
+# visible until an admin approves it here -- see models/review.py's
+# docstring for why.
+
+
+@router.get("/reviews/pending")
+def list_pending_reviews(_: User = Depends(require_admin), db: Session = Depends(get_db)):
+    return {"pending": review_service.get_pending_reviews(db)}
+
+
+@router.post("/reviews/{review_id}/approve")
+def approve_review(review_id: str, _: User = Depends(require_admin), db: Session = Depends(get_db)):
+    review = db.get(Review, review_id)
+    if review is None:
+        raise HTTPException(status_code=404, detail="Unknown review")
+    review = review_service.approve_review(db, review)
+    return {"id": review.id, "is_approved": review.is_approved}
+
+
+@router.delete("/reviews/{review_id}")
+def reject_review(review_id: str, _: User = Depends(require_admin), db: Session = Depends(get_db)):
+    review = db.get(Review, review_id)
+    if review is None:
+        raise HTTPException(status_code=404, detail="Unknown review")
+    review_service.delete_review(db, review)
+    return {"message": "Review deleted"}

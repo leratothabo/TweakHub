@@ -67,6 +67,41 @@ export type PurchaseResult =
       amount_zar: number;
     };
 
+// -- Public reviews (routes/reviews.py) --------------------------------
+// One review per signed-in user, star rating 1-5 + optional comment. A
+// submission sits unapproved (routes/admin.py's moderation queue) until
+// an admin approves it — getReviews() only ever returns the approved
+// set, getMyReview() is the one place a user can see their own pending
+// submission in the meantime.
+
+export interface PublicReview {
+  id: string;
+  rating: number;
+  comment: string | null;
+  reviewer_name: string;
+  created_at: string | null;
+}
+
+export interface MyReview {
+  id: string;
+  rating: number;
+  comment: string | null;
+  is_approved: boolean;
+  created_at: string | null;
+}
+
+/** Admin moderation queue shape (routes/admin.py's /reviews/pending) —
+ * shows the reviewer's email (unlike PublicReview's anonymized
+ * reviewer_name) since this is only ever seen by an admin deciding
+ * whether to approve or reject. */
+export interface PendingReview {
+  id: string;
+  rating: number;
+  comment: string | null;
+  user_email: string | null;
+  created_at: string | null;
+}
+
 // -- Recurring subscriptions (routes/subscriptions.py) -----------------
 // Separate from CreditPackage/PurchaseResult above, which is DPO's
 // one-time top-up flow and untouched by this feature. A subscription is
@@ -620,6 +655,53 @@ export const api = {
     return handle(
       await fetch(`${API_URL}/api/admin/campaigns/${campaignId}/send`, {
         method: "POST",
+        headers: authHeaders(token),
+      })
+    );
+  },
+
+  // -- Public reviews (routes/reviews.py) -------------------------------
+
+  async getReviews(): Promise<{ reviews: PublicReview[]; average_rating: number | null; count: number }> {
+    return handle(await fetch(`${API_URL}/api/reviews`));
+  },
+
+  /** The signed-in user's own review (approved or still pending), or
+   * null if they haven't left one. */
+  async getMyReview(token: string): Promise<MyReview | null> {
+    return handle(await fetch(`${API_URL}/api/reviews/me`, { headers: authHeaders(token) }));
+  },
+
+  /** Create or replace the signed-in user's own review — a second call
+   * updates the first rather than adding a second (services/
+   * review_service.py's upsert), and resets it to unapproved either way. */
+  async submitReview(rating: number, comment: string | null, token: string): Promise<MyReview> {
+    return handle(
+      await fetch(`${API_URL}/api/reviews`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders(token) },
+        body: JSON.stringify({ rating, comment }),
+      })
+    );
+  },
+
+  async listPendingReviews(token: string): Promise<{ pending: PendingReview[] }> {
+    return handle(await fetch(`${API_URL}/api/admin/reviews/pending`, { headers: authHeaders(token) }));
+  },
+
+  async approveReview(reviewId: string, token: string): Promise<{ id: string; is_approved: boolean }> {
+    return handle(
+      await fetch(`${API_URL}/api/admin/reviews/${reviewId}/approve`, {
+        method: "POST",
+        headers: authHeaders(token),
+      })
+    );
+  },
+
+  async deleteReview(reviewId: string, token: string): Promise<{ message: string }> {
+    return handle(
+      await fetch(`${API_URL}/api/admin/reviews/${reviewId}`, {
+        method: "DELETE",
         headers: authHeaders(token),
       })
     );

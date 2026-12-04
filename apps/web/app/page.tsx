@@ -7,6 +7,7 @@ import CreditPackages from "@/components/CreditPackages";
 import Logo from "@/components/Logo";
 import OrganizationCard from "@/components/OrganizationCard";
 import ReferralCard from "@/components/ReferralCard";
+import Reviews from "@/components/Reviews";
 import SubscriptionStatus from "@/components/SubscriptionStatus";
 import ToolRouter from "@/components/ToolRouter";
 import { JobResult } from "@/lib/api";
@@ -131,6 +132,11 @@ export default function Home() {
         <h2 style={{ fontSize: 18, marginBottom: 16 }}>Buy credits</h2>
         <SubscriptionStatus token={token} />
         <CreditPackages token={token} />
+      </section>
+
+      <section style={{ marginTop: 48 }}>
+        <h2 style={{ fontSize: 18, marginBottom: 16 }}>What people are saying</h2>
+        <Reviews token={token} />
       </section>
 
       {token && (

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import AuthPanel from "@/components/AuthPanel";
 import Logo from "@/components/Logo";
-import { api, ApiError, PendingBankTransfer, StatementPreview, StatementMatchStatus } from "@/lib/api";
+import { api, ApiError, PendingBankTransfer, PendingReview, StatementPreview, StatementMatchStatus } from "@/lib/api";
 
 const STATUS_LABELS: Record<StatementMatchStatus, { label: string; color: string }> = {
   match: { label: "Match", color: "var(--accent)" },
@@ -42,6 +42,8 @@ export default function AdminPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [statementBusy, setStatementBusy] = useState(false);
   const [statementMessage, setStatementMessage] = useState<string | null>(null);
+  const [pendingReviews, setPendingReviews] = useState<PendingReview[] | null>(null);
+  const [reviewBusyId, setReviewBusyId] = useState<string | null>(null);
 
   async function loadPending(authToken: string) {
     setError(null);
@@ -58,14 +60,56 @@ export default function AdminPage() {
     }
   }
 
+  async function loadPendingReviews(authToken: string) {
+    try {
+      const res = await api.listPendingReviews(authToken);
+      setPendingReviews(res.pending);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 403) {
+        setForbidden(true);
+      }
+      // Otherwise left as-is — the bank-transfer card above already
+      // surfaces a shared error banner for this page.
+    }
+  }
+
   useEffect(() => {
     // Fetches (and sets state from) the pending list whenever a token
     // becomes available — a sign-in, not a re-render loop, since `token`
     // only changes on sign-in/out. Same "fetch on dependency change"
     // shape as ToolRouter.tsx's effects.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (token) loadPending(token);
+    if (token) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      loadPending(token);
+      loadPendingReviews(token);
+    }
   }, [token]);
+
+  async function approveReview(id: string) {
+    if (!token) return;
+    setReviewBusyId(id);
+    try {
+      await api.approveReview(id, token);
+      await loadPendingReviews(token);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not approve this review.");
+    } finally {
+      setReviewBusyId(null);
+    }
+  }
+
+  async function rejectReview(id: string) {
+    if (!token) return;
+    setReviewBusyId(id);
+    try {
+      await api.deleteReview(id, token);
+      await loadPendingReviews(token);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not remove this review.");
+    } finally {
+      setReviewBusyId(null);
+    }
+  }
 
   async function confirm(id: string) {
     if (!token) return;
@@ -299,6 +343,67 @@ export default function AdminPage() {
               </table>
             </div>
           )}
+
+          <section style={{ ...styles.card, marginTop: 28 }}>
+            <h2 style={{ margin: "0 0 6px", fontSize: 17 }}>Pending reviews</h2>
+            <p style={{ margin: "0 0 14px", color: "var(--text-muted)", fontSize: 13 }}>
+              New and edited reviews sit here until approved — nothing a visitor submits appears on the
+              homepage before a human checks it.
+            </p>
+            {pendingReviews === null ? (
+              <p style={{ color: "var(--text-muted)" }}>Loading…</p>
+            ) : pendingReviews.length === 0 ? (
+              <p style={{ color: "var(--text-muted)" }}>No reviews waiting on approval.</p>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                {pendingReviews.map((review) => (
+                  <div
+                    key={review.id}
+                    style={{
+                      padding: 14,
+                      border: "1px solid var(--border)",
+                      borderRadius: 10,
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: 16,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <div>
+                      <p style={{ margin: "0 0 4px", fontWeight: 700, fontSize: 13 }}>
+                        {"★".repeat(review.rating)}
+                        {"☆".repeat(5 - review.rating)} · {review.user_email ?? "—"}
+                      </p>
+                      {review.comment && (
+                        <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)" }}>{review.comment}</p>
+                      )}
+                    </div>
+                    <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+                      <button
+                        onClick={() => approveReview(review.id)}
+                        disabled={reviewBusyId === review.id}
+                        style={styles.confirmButton}
+                      >
+                        {reviewBusyId === review.id ? "…" : "Approve"}
+                      </button>
+                      <button
+                        onClick={() => rejectReview(review.id)}
+                        disabled={reviewBusyId === review.id}
+                        style={{
+                          ...styles.confirmButton,
+                          background: "transparent",
+                          border: "1px solid var(--border)",
+                          color: "var(--text-muted)",
+                        }}
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         </>
       )}
     </main>
