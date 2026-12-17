@@ -1138,3 +1138,25 @@ class TestDocumentConvertEngineHtmlToPdf:
         result = engine.process(io.BytesIO(b"# Hello\n\nSome **bold** text."), {"tool_name": "markdown_to_pdf"})
         assert result.ok, result.error
         assert result.output_bytes[:4] == b"%PDF"
+
+
+def test_soffice_could_not_load_is_a_user_error(monkeypatch):
+    """GitHub's CI LibreOffice exits 1 with "source file could not be loaded"
+    for a garbage upload (the dev sandbox's exits 0 with no output). Both
+    mean the user's file is unreadable — not refundable."""
+    from services.engines import document_convert
+    from services.engines._util import SubprocessError
+
+    def fail(cmd, **_kw):
+        raise SubprocessError(cmd, 1, "Error: source file could not be loaded\n")
+
+    monkeypatch.setattr(document_convert, "run", fail)
+    result = DocumentConvertEngine().process(io.BytesIO(b"junk"), {"tool_name": "pdf_to_word"})
+    assert result.ok is False and result.refundable is False
+
+    def crash(cmd, **_kw):
+        raise SubprocessError(cmd, 139, "Segmentation fault")
+
+    monkeypatch.setattr(document_convert, "run", crash)
+    result = DocumentConvertEngine().process(io.BytesIO(b"junk"), {"tool_name": "pdf_to_word"})
+    assert result.ok is False and result.refundable is True

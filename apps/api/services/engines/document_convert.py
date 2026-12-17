@@ -69,7 +69,7 @@ from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from . import document_extra
-from ._util import run, scratch_dir
+from ._util import SubprocessError, run, scratch_dir
 from .base import Engine, EngineResult
 
 # soffice needs the right *source* extension to pick the right import
@@ -178,6 +178,15 @@ class DocumentConvertEngine(Engine):
             # pypdf couldn't parse the uploaded file at all (pdf_to_markdown's
             # PdfReader) — a malformed/corrupted PDF, not a bug on our side.
             return EngineResult(ok=False, error=f"{tool_name} failed: {exc}", refundable=False)
+        except SubprocessError as exc:
+            # Some LibreOffice builds (e.g. the one on GitHub's CI runners)
+            # reject an unreadable upload with a non-zero exit and "source
+            # file could not be loaded" instead of exiting 0 with no output
+            # (the case _libreoffice_convert/_pdf_to_word already treat as
+            # the user's file problem). Same cause, same answer: not refundable.
+            if exc.cmd and exc.cmd[0] == "soffice" and "source file could not be loaded" in exc.stderr:
+                return EngineResult(ok=False, error=f"{tool_name} failed: couldn't read this file", refundable=False)
+            return EngineResult(ok=False, error=f"{tool_name} failed: {exc}")
         except Exception as exc:  # noqa: BLE001
             return EngineResult(ok=False, error=f"{tool_name} failed: {exc}")
 
