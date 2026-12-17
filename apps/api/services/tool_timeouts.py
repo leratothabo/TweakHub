@@ -82,6 +82,13 @@ TOOL_JOB_TIMEOUT_OVERRIDES = {
     "subtitle_burn": 540,
     "video_to_gif": 420,
     "ocr_extract": 420,  # tesseract runs once per rasterized page, in series
+    # Whisper on CPU runs at very roughly 0.2-0.5x real time for the
+    # "base" model on 2 vCPUs, and WHISPER_MAX_SECONDS caps input at an
+    # hour by default — 30 minutes of headroom covers that cap.
+    "audio_to_text": 1800,
+    # Redaction rasterises each affected page; a 200-page redaction is the
+    # cap (pdf_editor_engine.MAX_PAGES_TO_RASTERISE).
+    "pdf_redact": 420,
 }
 
 

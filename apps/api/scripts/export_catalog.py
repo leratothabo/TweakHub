@@ -25,16 +25,15 @@ OUTPUT = Path(__file__).resolve().parents[2] / "web" / "lib" / "catalog.json"
 
 
 def _is_available(router, spec) -> bool:
-    """False for tools whose engine handler is a documented stub (each
-    engine's `_not_implemented(...)` factory), and for the `edit` engine,
-    whose only server-side operation (flatten) isn't built yet — the
-    website shows these as "Coming soon" instead of letting people spend
-    credits on a guaranteed failure."""
-    if spec.engine == "edit":
-        return False
+    """False for tools whose engine handler is a documented stub (an
+    engine's `_not_implemented(...)` factory, if one is ever added again)
+    or that have no handler at all — the website shows these as "Coming
+    soon" instead of letting people spend credits on a guaranteed failure."""
     engine = router.engines.get(spec.engine)
     handler = getattr(engine, "_handlers", {}).get(spec.name)
-    return not (handler is not None and "_not_implemented" in getattr(handler, "__qualname__", ""))
+    if handler is None:
+        return False
+    return "_not_implemented" not in getattr(handler, "__qualname__", "")
 
 
 def build_catalog() -> list[dict]:

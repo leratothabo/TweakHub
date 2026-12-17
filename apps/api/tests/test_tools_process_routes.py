@@ -15,6 +15,7 @@ for the dedicated coverage of that enqueue/dequeue plumbing, and
 conftest.py's needs_redis for why they're skipped (not failed) when no
 Redis is reachable.
 """
+import json
 import os
 import sys
 from urllib.parse import urlparse
@@ -116,18 +117,25 @@ def test_sync_tool_failure_with_bad_input_does_not_refund_credits(client):
     assert balance_after < balance_before  # spent, and NOT refunded
 
 
-def test_sync_tool_failure_engine_error_still_refunds_credits(client, sample_pdf_bytes):
-    """A failure that's TweakHub's own doing (here: pdf_sign, a documented
-    not-yet-implemented tool — see pdf_manipulate.py — which always fails
-    with EngineResult.refundable defaulting True) still refunds the
-    credits it spent."""
+def test_sync_tool_failure_engine_error_still_refunds_credits(client, sample_pdf_bytes, monkeypatch):
+    """A failure that's TweakHub's own doing (here: pdf_edit with its
+    drawing step forced to crash — an unexpected engine exception, so
+    EngineResult.refundable stays True) still refunds the credits it spent."""
+    from services.engines import pdf_editor_engine
+
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("simulated engine crash")
+
+    monkeypatch.setattr(pdf_editor_engine, "_overlay_items", boom)
     headers = _signup_and_login(client, email="tools-route-fail-refund@example.com")
 
     balance_before = client.get("/api/credits/balance", headers=headers).json()["credit_balance"]
 
+    items = [{"type": "text", "page": 1, "x": 0.1, "y": 0.1, "w": 0.3, "h": 0.05, "text": "hi"}]
     resp = client.post(
-        "/api/tools/pdf_sign/process",
+        "/api/tools/pdf_edit/process",
         files={"file": ("in.pdf", sample_pdf_bytes, "application/pdf")},
+        data={"options": json.dumps({"items": items})},
         headers=headers,
     )
     assert resp.status_code == 502

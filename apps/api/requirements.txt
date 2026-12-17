@@ -20,7 +20,10 @@ bcrypt==4.2.0
 cryptography==50.0.1
 
 # -- Processing engines (see docs/engines.md) --
-pypdf==5.0.1
+# 6.x (not 5.0.1): pdf_fill_form needs update_page_form_field_values(flatten=)
+# — full suite re-run green on 6.21.4. Not 7.x: 7.0 removed replace_contents()
+# on unattached pages, which pdf_watermark relies on.
+pypdf==6.21.4
 pikepdf==9.4.1
 reportlab==4.2.5
 # 12.3.0, not 10.x — rembg (below) requires pillow>=12.1.0. Full test
@@ -37,6 +40,15 @@ playwright==1.62.0
 # are Apache-2.0. See docs/engines.md.
 rembg==2.0.81
 onnxruntime==1.29.0
+# pdf_to_excel table extraction (MIT; pulls pdfminer.six MIT + pypdfium2
+# Apache-2.0/BSD) and pdf_to_ppt text positions — see document_extra.py.
+pdfplumber==0.11.10
+# pdf_to_ppt writes the deck (MIT). Was a test-fixture-only dependency
+# before pdf_to_ppt became real; now production.
+python-pptx==1.0.2
+# audio_to_text (MIT; CTranslate2 backend MIT). Whisper weights (MIT) are
+# downloaded from huggingface.co on first use — see media_convert.py.
+faster-whisper==1.2.1
 # LibreOffice, ffmpeg, poppler-utils, tesseract-ocr, qpdf are installed as
 # system packages in Dockerfile.api, not via pip — they're CLI tools these
 # engines shell out to, not Python libraries.
@@ -46,8 +58,4 @@ pytest-asyncio==0.24.0
 fakeredis==2.24.1
 moto[s3]==5.0.14
 aiosmtpd==1.4.6
-# Test-fixture only — builds a real minimal .pptx seed file in
-# test_engines.py for the pptx_to_odp/odp_to_pptx pair (MIT license). Not
-# imported by any engine/route code; LibreOffice does the actual
-# conversion work, same as every other document_convert.py pair.
-python-pptx==1.0.2
+

@@ -7,6 +7,16 @@ this is a launchable product:
 
 ## Done
 
+- **All 207 tools are real (2026-12-17).** The last ten "Coming soon"
+  tools now work: Edit / Annotate / Sign / Fill Form / Redact PDF (new
+  in-browser editor, `apps/web/components/editor/PdfEditor.tsx`, plus
+  `services/engines/pdf_editor_engine.py`), PDF to PDF/A, PDF to Excel,
+  PDF to PowerPoint, EPUB to PDF and audio transcription. Details and
+  limits in `docs/engines.md`. **Still open**: `audio_to_text` hasn't
+  been run against the real Whisper model yet (the dev sandbox can't
+  reach huggingface.co) — do one real transcription on the VPS after
+  deploying; PDF/A can't embed fonts a file is missing.
+
 - **Real authentication.** `apps/api/routes/auth.py` now has signup, login
   (bcrypt password hashing), email verification, and password reset, all
   backed by `services/auth_service.py` and covered by

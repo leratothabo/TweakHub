@@ -58,12 +58,14 @@ commercial video processing at scale, but not blocking for development.
   available to users of the service. That's incompatible with running
   TweakHub closed-source unless a commercial iText license is purchased.
   PDFBox-equivalent needs are covered by pypdf/pikepdf instead.
-- **Ghostscript** (AGPL) — not used, for the same reason as iText. This
-  is specifically why `pdf_to_pdfa` is a stub (see `docs/engines.md`)
-  rather than wired up with `gs`, even though `gs` is the standard tool
-  for PDF/A conversion. If PDF/A support becomes a priority, the decision
-  is the same shape as iText: buy a commercial license, or find/build an
-  Apache/MIT-licensed alternative.
+- **Ghostscript** (AGPL) — not used, for the same reason as iText.
+  `pdf_to_pdfa` is built with pikepdf (MPL-2.0) instead — see
+  `docs/engines.md` for what that path can and can't do (it can't embed
+  fonts a PDF is missing; Ghostscript could).
+- **New in the 2026-12-17 pass** (all permissive): pdfplumber (MIT) +
+  pdfminer.six (MIT) + pypdfium2 (Apache-2.0/BSD-3) for `pdf_to_excel` /
+  `pdf_to_ppt`; python-pptx (MIT) for `pdf_to_ppt`; faster-whisper (MIT) +
+  CTranslate2 (MIT) + OpenAI Whisper weights (MIT) for `audio_to_text`.
 - **JPedal** (Commercial) — not used. Budget for a license only if
   pixel-accurate rendering or an embedded viewer turns out to be a hard
   requirement; pdf.js (BSD) or the Playwright/Chromium path already in

@@ -12,7 +12,8 @@ for OCR.
 
 Every conversion in here was verified by hand against a real file before
 being wired up — see the empirical notes below for the two that turned
-out NOT to work and were left as stubs instead of shipped broken:
+out NOT to work through LibreOffice (all three now have a real,
+non-LibreOffice implementation in document_extra.py instead):
 
 - pdf_to_excel / pdf_to_ppt: LibreOffice has no real "PDF into a
   spreadsheet/presentation" import path. The only PDF import filter that
@@ -67,7 +68,8 @@ import markdown as md
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
-from ._util import run, scratch_dir
+from . import document_extra
+from ._util import SubprocessError, run, scratch_dir
 from .base import Engine, EngineResult
 
 # soffice needs the right *source* extension to pick the right import
@@ -155,17 +157,11 @@ class DocumentConvertEngine(Engine):
             "markdown_to_pdf": self._markdown_to_pdf,
             "pdf_to_markdown": self._pdf_to_markdown,
             "ocr_extract": self._ocr_extract,
-            "pdf_to_excel": self._not_implemented(
-                "LibreOffice has no working PDF-to-spreadsheet import path — verified empirically, "
-                "not just unimplemented. Needs a table-extraction library (e.g. camelot) instead."
-            ),
-            "pdf_to_ppt": self._not_implemented(
-                "LibreOffice's PDF-to-Draw-to-pptx path produces an empty deck (verified empirically) — "
-                "silently broken, so left as a stub rather than shipped."
-            ),
-            "epub_to_pdf": self._not_implemented(
-                "This LibreOffice install has no EPUB import filter (verified against a real .epub) — "
-                "needs a different tool, e.g. Calibre's ebook-convert."
+            # Not LibreOffice — see document_extra.py for how each works.
+            "pdf_to_excel": self._extra(document_extra.pdf_to_excel),
+            "pdf_to_ppt": self._extra(document_extra.pdf_to_ppt),
+            "epub_to_pdf": self._extra(
+                lambda data, opts: document_extra.epub_to_pdf(data, opts, self._render_html_to_pdf)
             ),
         }
         for tool_name in _LIBREOFFICE_JOBS:
@@ -182,12 +178,32 @@ class DocumentConvertEngine(Engine):
             # pypdf couldn't parse the uploaded file at all (pdf_to_markdown's
             # PdfReader) — a malformed/corrupted PDF, not a bug on our side.
             return EngineResult(ok=False, error=f"{tool_name} failed: {exc}", refundable=False)
+        except SubprocessError as exc:
+            # Some LibreOffice builds (e.g. the one on GitHub's CI runners)
+            # reject an unreadable upload with a non-zero exit and "source
+            # file could not be loaded" instead of exiting 0 with no output
+            # (the case _libreoffice_convert/_pdf_to_word already treat as
+            # the user's file problem). Same cause, same answer: not refundable.
+            if exc.cmd and exc.cmd[0] == "soffice" and "source file could not be loaded" in exc.stderr:
+                return EngineResult(ok=False, error=f"{tool_name} failed: couldn't read this file", refundable=False)
+            return EngineResult(ok=False, error=f"{tool_name} failed: {exc}")
         except Exception as exc:  # noqa: BLE001
             return EngineResult(ok=False, error=f"{tool_name} failed: {exc}")
 
-    def _not_implemented(self, reason: str):
-        def handler(_input_data, _options):
-            return EngineResult(ok=False, error=f"Not implemented: {reason}")
+    @staticmethod
+    def _extra(fn):
+        def handler(input_data, options):
+            try:
+                return fn(input_data, options)
+            except document_extra.DocInputError as exc:
+                return EngineResult(ok=False, error=str(exc), refundable=False)
+            except Exception as exc:  # noqa: BLE001
+                # pdfplumber/pdfminer couldn't parse the upload at all —
+                # a corrupted file, not our fault. Anything else stays
+                # refundable (re-raised to process()'s catch-all).
+                if type(exc).__name__ in ("PdfminerException", "PDFSyntaxError", "PSEOF", "PDFNoValidXRef"):
+                    return EngineResult(ok=False, error=f"Couldn't read this PDF: {exc}", refundable=False)
+                raise
 
         return handler
 
@@ -374,7 +390,8 @@ def _find_chromium() -> str | None:
     import os
 
     base = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers"))
-    matches = sorted(base.glob("chromium-*/chrome-linux/chrome"))
+    # Older Playwright builds unpack to chrome-linux/, newer to chrome-linux64/.
+    matches = sorted(base.glob("chromium-*/chrome-linux/chrome")) + sorted(base.glob("chromium-*/chrome-linux64/chrome"))
     path = str(matches[0]) if matches else ""
     _chromium_path_cache.append(path)
     return path or None

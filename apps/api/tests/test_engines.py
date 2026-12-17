@@ -14,6 +14,7 @@ import shutil
 import sys
 import zipfile
 
+import pikepdf
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -151,14 +152,34 @@ class TestPdfManipulateEngine:
         reordered = PdfReader(io.BytesIO(result.output_bytes))
         assert reordered.pages[0].extract_text() == page2_text
 
-    def test_sign_redact_pdfa_are_documented_stubs(self, sample_pdf_bytes):
-        for tool in ("pdf_sign", "pdf_redact", "pdf_to_pdfa"):
-            result = self._run(tool, sample_pdf_bytes)
-            assert result.ok is False
-            assert "Not implemented" in result.error
-            # TweakHub hasn't built this yet — that's our doing, not the
-            # user's mistake, so still refundable.
-            assert result.refundable is True
+    def test_to_pdfa_adds_identification_and_output_intent(self, sample_pdf_bytes):
+        result = self._run("pdf_to_pdfa", sample_pdf_bytes)
+        assert result.ok, result.error
+        with pikepdf.open(io.BytesIO(result.output_bytes)) as pdf:
+            meta = pdf.open_metadata()
+            assert str(meta.get("pdfaid:part")) == "2"
+            assert str(meta.get("pdfaid:conformance")) == "B"
+            intent = pdf.Root.OutputIntents[0]
+            assert intent.S == "/GTS_PDFA1"
+            assert len(intent.DestOutputProfile.read_bytes()) > 100  # a real ICC profile
+            assert pdf.pdf_version >= "1.7"
+            assert len(pdf.trailer.ID) == 2
+        # reportlab's sample uses unembedded Helvetica — reported, not hidden.
+        assert "Helvetica" in result.meta["unembedded_fonts"]
+        assert result.meta["warnings"]
+
+    def test_to_pdfa_strips_javascript(self, sample_pdf_bytes):
+        with pikepdf.open(io.BytesIO(sample_pdf_bytes)) as pdf:
+            js = pdf.make_indirect(pikepdf.Dictionary(S=pikepdf.Name.JavaScript, JS=pikepdf.String("app.alert(1)")))
+            pdf.Root.OpenAction = js
+            pdf.Root.Names = pikepdf.Dictionary(JavaScript=pikepdf.Dictionary(Names=pikepdf.Array(["a", js])))
+            buf = io.BytesIO()
+            pdf.save(buf)
+        result = self._run("pdf_to_pdfa", buf.getvalue())
+        assert result.ok, result.error
+        with pikepdf.open(io.BytesIO(result.output_bytes)) as pdf:
+            assert "/OpenAction" not in pdf.Root
+            assert "/JavaScript" not in pdf.Root.Names
 
     def test_corrupted_pdf_input_is_not_refundable(self):
         # pypdf can't parse this at all (PdfReadError/PyPdfError) — a
@@ -645,11 +666,12 @@ class TestDocumentConvertEngineLibreOffice:
         assert pdf_result.ok, pdf_result.error
         assert pdf_result.output_bytes[:4] == b"%PDF"
 
-    def test_pdf_to_excel_and_pdf_to_ppt_are_documented_stubs(self, sample_pdf_bytes):
-        for tool in ("pdf_to_excel", "pdf_to_ppt"):
+    def test_pdf_to_excel_and_pdf_to_ppt_produce_real_files(self, sample_pdf_bytes):
+        # Detailed content checks live in tests/test_document_extra.py.
+        for tool, magic in (("pdf_to_excel", b"PK"), ("pdf_to_ppt", b"PK")):
             result = self.engine.process(io.BytesIO(sample_pdf_bytes), {"tool_name": tool})
-            assert result.ok is False
-            assert "Not implemented" in result.error
+            assert result.ok, result.error
+            assert result.output_bytes[:2] == magic
 
     def test_docx_to_txt_extracts_real_text(self, sample_pdf_bytes):
         docx_result = self.engine.process(io.BytesIO(sample_pdf_bytes), {"tool_name": "pdf_to_word"})
@@ -1116,3 +1138,25 @@ class TestDocumentConvertEngineHtmlToPdf:
         result = engine.process(io.BytesIO(b"# Hello\n\nSome **bold** text."), {"tool_name": "markdown_to_pdf"})
         assert result.ok, result.error
         assert result.output_bytes[:4] == b"%PDF"
+
+
+def test_soffice_could_not_load_is_a_user_error(monkeypatch):
+    """GitHub's CI LibreOffice exits 1 with "source file could not be loaded"
+    for a garbage upload (the dev sandbox's exits 0 with no output). Both
+    mean the user's file is unreadable — not refundable."""
+    from services.engines import document_convert
+    from services.engines._util import SubprocessError
+
+    def fail(cmd, **_kw):
+        raise SubprocessError(cmd, 1, "Error: source file could not be loaded\n")
+
+    monkeypatch.setattr(document_convert, "run", fail)
+    result = DocumentConvertEngine().process(io.BytesIO(b"junk"), {"tool_name": "pdf_to_word"})
+    assert result.ok is False and result.refundable is False
+
+    def crash(cmd, **_kw):
+        raise SubprocessError(cmd, 139, "Segmentation fault")
+
+    monkeypatch.setattr(document_convert, "run", crash)
+    result = DocumentConvertEngine().process(io.BytesIO(b"junk"), {"tool_name": "pdf_to_word"})
+    assert result.ok is False and result.refundable is True

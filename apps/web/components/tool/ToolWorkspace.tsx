@@ -24,6 +24,7 @@ import {
   IconUpload,
 } from "@/components/site/Icons";
 import OptionField from "./OptionField";
+import PdfEditor, { EditorPayload, isEditorTool } from "@/components/editor/PdfEditor";
 import { GenData, genDataProblem, genDataToFile, GeneratorFields, GeneratorPreview, initialGenData } from "./GeneratorForm";
 
 /** Tools where every input is the same kind of file, picked together in one go. */
@@ -50,6 +51,7 @@ export default function ToolWorkspace({ slug }: { slug: string }) {
   const spec = specFor(tool.name);
   const isGenerator = tool.name.endsWith("_generator");
   const isMulti = MULTI_SAME.has(tool.name);
+  const isEditor = isEditorTool(tool.name);
   const accept = acceptFor(tool);
 
   const [stage, setStage] = useState<Stage>(isGenerator ? "configure" : "upload");
@@ -122,6 +124,18 @@ export default function ToolWorkspace({ slug }: { slug: string }) {
     if (!mainFile) return "Choose a file first.";
     if (isMulti && files.length < 2) return "Add at least one more file to combine.";
     if (advancedInvalid) return "The advanced options box must contain a valid JSON object.";
+    if (isEditor) {
+      const p = extraOptions as EditorPayload;
+      if (tool.name === "pdf_redact") {
+        if (!p.redact?.boxes.length && !p.redact?.terms.length) return "Mark at least one area or enter a word to redact.";
+      } else if (tool.name === "pdf_fill_form") {
+        if (!Object.keys(p.fields ?? {}).length && !p.items?.length) return "Fill in at least one field first.";
+      } else if (tool.name === "pdf_sign") {
+        if (!p.items?.some((i) => i.type === "image")) return "Add your signature to the page first.";
+      } else if (!p.items?.length) {
+        return "Make at least one change on the page first.";
+      }
+    }
     const missing = missingRequired(tool.name, values, extraFiles.length);
     return missing ? `Please fill in: ${missing}` : null;
   };
@@ -300,13 +314,18 @@ export default function ToolWorkspace({ slug }: { slug: string }) {
           <div className="done-actions">
             <DownloadButton result={result} filename={filename} />
             <button className="btn btn-secondary btn-lg" onClick={() => setStage("configure")}>
-              Edit settings
+              {isEditor ? "Keep editing" : "Edit settings"}
             </button>
             <button className="btn btn-ghost btn-lg" onClick={startOver}>
               <IconRefresh size={18} /> Start over
             </button>
           </div>
           <p style={{ fontSize: 13, color: "var(--text-muted)", margin: 0 }}>The download link stays active for 48 hours.</p>
+          {warningsOf(result.job).map((w) => (
+            <div key={w} className="alert alert--warn" style={{ maxWidth: 640, textAlign: "left" }}>
+              {w}
+            </div>
+          ))}
 
           <div className="compare">
             {!isGenerator && mainFile && (
@@ -372,13 +391,21 @@ export default function ToolWorkspace({ slug }: { slug: string }) {
           {actionLabel(tool)} <IconArrowRight size={18} />
         </button>
       </div>
-      <div className="workspace">
+      <div className={`workspace${isEditor ? " workspace--editor" : ""}`}>
         <div className="workspace__main">
           {isGenerator ? (
             <div className="panel">
               <div className="panel__title">Preview</div>
               <GeneratorPreview tool={tool.name} data={genData} />
             </div>
+          ) : isEditor && mainFile ? (
+            <PdfEditor
+              key={`${mainFile.name}-${mainFile.size}-${mainFile.lastModified}`}
+              tool={tool.name as Parameters<typeof PdfEditor>[0]["tool"]}
+              file={mainFile}
+              initial={extraOptions as EditorPayload}
+              onChange={(p) => setExtraOptions(p as Record<string, unknown>)}
+            />
           ) : live ? (
             <LivePreview
               tool={tool.name}
@@ -472,7 +499,8 @@ export default function ToolWorkspace({ slug }: { slug: string }) {
             ) : (
               <>
                 {tool.name === "image_crop" && <p className="field__help">Drag on the image to choose the area to keep.</p>}
-                {(spec.fields ?? []).length === 0 && tool.name !== "image_crop" && (
+                {isEditor && <p className="field__help" style={{ marginTop: 0 }}>Make your changes on the page, then press the button below.</p>}
+                {(spec.fields ?? []).length === 0 && tool.name !== "image_crop" && !isEditor && (
                   <p className="field__help" style={{ marginTop: 0 }}>
                     No settings needed — just press the button.
                   </p>
@@ -592,6 +620,12 @@ function matchesAccept(file: File, accept: string | undefined): boolean {
     if (a.endsWith("/*")) return type.startsWith(a.slice(0, -1));
     return type === a;
   });
+}
+
+/** Notes the engine attached to a successful result (e.g. PDF/A font warnings). */
+function warningsOf(job: JobResult): string[] {
+  const w = job.meta?.warnings;
+  return Array.isArray(w) ? w.filter((x): x is string => typeof x === "string") : [];
 }
 
 /** Engine errors can be technical; keep them, but drop stack-trace noise. */
