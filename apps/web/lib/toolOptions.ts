@@ -131,6 +131,41 @@ export const TOOL_OPTIONS: Record<string, ToolOptionSpec> = {
   pdf_to_text: { accept: PDF_ACCEPT },
   pdf_repair: { accept: PDF_ACCEPT },
   pdf_compress: { accept: PDF_ACCEPT },
+  pdf_to_pdfa: { accept: PDF_ACCEPT },
+  // The editor tools (pdf_edit, pdf_annotate, pdf_sign, pdf_fill_form,
+  // pdf_redact) have no sidebar fields — everything is set in the editor
+  // itself (components/editor/PdfEditor.tsx).
+  pdf_to_excel: {
+    accept: PDF_ACCEPT,
+    fields: [
+      {
+        key: "mode",
+        label: "Layout",
+        type: "select",
+        default: "sheets",
+        choices: [
+          { value: "sheets", label: "One sheet per table" },
+          { value: "single_sheet", label: "All tables on one sheet" },
+        ],
+      },
+    ],
+  },
+  pdf_to_ppt: {
+    accept: PDF_ACCEPT,
+    fields: [
+      {
+        key: "mode",
+        label: "Slides",
+        type: "select",
+        default: "editable",
+        choices: [
+          { value: "editable", label: "Editable text" },
+          { value: "image", label: "Exact picture of each page" },
+        ],
+        help: "Editable keeps the text as PowerPoint text boxes you can change. Exact picture looks identical but can't be edited.",
+      },
+    ],
+  },
 
   // ---- Image ----
   image_convert: {
@@ -217,6 +252,47 @@ export const TOOL_OPTIONS: Record<string, ToolOptionSpec> = {
     extraFiles: { label: "Audio files to append (in order)", accept: "audio/*", required: true },
   },
   audio_normalize: { accept: "audio/*" },
+  audio_to_text: {
+    accept: "audio/*,video/*",
+    fields: [
+      {
+        key: "format",
+        label: "Download as",
+        type: "select",
+        default: "txt",
+        choices: [
+          { value: "txt", label: "Text (.txt)" },
+          { value: "srt", label: "Subtitles (.srt)" },
+          { value: "vtt", label: "Web subtitles (.vtt)" },
+        ],
+      },
+      {
+        key: "language",
+        label: "Spoken language",
+        type: "select",
+        default: "auto",
+        // Whisper's own language list — isiZulu, isiXhosa, Sesotho and
+        // Setswana aren't in it, so they're not offered.
+        choices: [
+          { value: "auto", label: "Detect automatically" },
+          { value: "en", label: "English" },
+          { value: "af", label: "Afrikaans" },
+          { value: "sw", label: "Swahili" },
+          { value: "yo", label: "Yoruba" },
+          { value: "ha", label: "Hausa" },
+          { value: "sn", label: "Shona" },
+          { value: "so", label: "Somali" },
+          { value: "am", label: "Amharic" },
+          { value: "ln", label: "Lingala" },
+          { value: "fr", label: "French" },
+          { value: "pt", label: "Portuguese" },
+          { value: "ar", label: "Arabic" },
+          { value: "es", label: "Spanish" },
+          { value: "de", label: "German" },
+        ],
+      },
+    ],
+  },
 };
 
 export function specFor(toolName: string): ToolOptionSpec {

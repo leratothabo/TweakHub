@@ -17,7 +17,7 @@ license.
 | `generate` | `pdf_generate.py` | reportlab | Real — invoice, certificate, report generation from JSON |
 | `convert` | `media_convert.py` | Pillow, ffmpeg, poppler-utils, pypdf/reportlab, openpyxl, rembg+onnxruntime | Real — image ops (including ML background removal), pdf↔image, pdf↔text, csv↔xlsx, video/audio |
 | `document` | `document_convert.py` | LibreOffice headless, Playwright+Chromium, poppler-utils, tesseract | Real — office format pairs, html/markdown→pdf, pdf→html, OCR |
-| `edit` | `pdf_editor_engine.py` | — | Still a stub — PDFEditor is a client-side React component (`apps/web`); this only needs a server-side flatten/persist endpoint once the frontend's annotation-layer contract is defined |
+| `edit` | `pdf_editor_engine.py` | pypdf, reportlab, poppler (`pdftoppm`/`pdftotext`) | Real — burns the placements made in the in-browser editor (`apps/web/components/editor/PdfEditor.tsx`) into the PDF: `pdf_edit`, `pdf_annotate`, `pdf_sign` (visual signature), `pdf_fill_form` (AcroForm, optional flatten), `pdf_redact` (true redaction — affected pages are rebuilt from pixels). See the module docstring for the options contract. |
 
 Every handler in the four real engines was verified against an actual
 generated file (a real PDF from reportlab, a real PNG from Pillow, a real
@@ -36,22 +36,17 @@ first use rather than shipping in the repo. Both
 install the full toolchain (and have working network egress to GitHub),
 so in CI and in the built image none of these skip.
 
-## Tools deliberately left as stubs — and why
+## The ten tools that used to be stubs (all real since 2026-12-17)
 
-A few tools return a clean `"Not implemented: <reason>"` instead of fake
-output. Some are out of scope for this pass (need an ML model); a couple
-were tried and empirically found not to work with what's installed rather
-than just left un-investigated:
-
-| Tool | Engine | Why it's a stub |
-|---|---|---|
-| `pdf_sign` | manipulate | Needs real PKI/certificate infrastructure, not just an object shaped like a signature |
-| `pdf_redact` | manipulate | Overlay-based "redaction" leaves the original text extractable from the content stream — doing this correctly needs content-stream-level rewriting |
-| `pdf_to_pdfa` | manipulate | The standard open tool is Ghostscript, which is **AGPL** — the same class of licensing risk flagged for iText (see docs/licensing.md). Needs a decision before wiring up. |
-| `pdf_to_excel` | document | **Tried and confirmed broken**: LibreOffice has no real PDF-into-spreadsheet import path. Needs a table-extraction library (e.g. camelot) instead. |
-| `pdf_to_ppt` | document | **Tried and confirmed broken**: routing a PDF through LibreOffice Draw and exporting to `.pptx` returns exit code 0 and a valid zip, but with zero slides inside — silently empty output. Left as a stub rather than shipped broken. |
-| `epub_to_pdf` | document | **Tried and confirmed broken**: this LibreOffice install has no EPUB import filter — fails on a real, freshly-generated `.epub` with "source file could not be loaded". Needs a different tool (e.g. Calibre's `ebook-convert`). |
-| `audio_to_text` | convert | Needs a speech-to-text model, e.g. Whisper or faster-whisper. **Investigated, not just skipped**: both projects' standard model hosts — `huggingface.co`/`cdn-lfs.huggingface.co` (Whisper via transformers/faster-whisper) and `openaipublic.azureedge.net` (OpenAI's own Whisper weights) — return 403/connection-refused from this dev sandbox's network egress allowlist, confirmed via direct HTTP HEAD checks, not assumed. `image_bg_remove` below hit the same class of question and turned out to be solvable (its model host, github.com's release CDN, is reachable) — this one isn't, without either a different network allowlist or a self-hosted mirror of the model weights. |
+| Tool | Engine | How it works now |
+|------|--------|------------------|
+| `pdf_edit`, `pdf_annotate`, `pdf_sign`, `pdf_fill_form` | edit | The browser editor sends `items` (and `fields` for forms) in view-normalised page coordinates; `pdf_editor_engine.py` maps them onto PDF user space (CropBox + /Rotate aware — tested for all four rotations against poppler's own rendering) and merges a reportlab overlay. Fonts: the 14 standard PDF fonts, falling back to DejaVu (`fonts-dejavu-core`) for non-Latin-1 text. Signing is a **visual** electronic signature, not a certificate signature. "Edit text" covers the old text with a white box and writes new text on top — the old text is hidden, not removed; Redact is the tool that removes. |
+| `pdf_redact` | edit | Terms are located with `pdftotext -bbox`; every page with a redaction is rasterised (`pdftoppm`, 150 dpi default), black boxes are burned into the pixels and the page is rebuilt from that image alone, so the original text/vectors on that page are gone from the file. Untouched pages stay vector. Title/Subject/Author/Keywords metadata are cleared. Async (job queue). |
+| `pdf_to_pdfa` | manipulate | pikepdf only — no Ghostscript (AGPL). Adds XMP `pdfaid` part 2 / conformance B, an sRGB OutputIntent (ICC profile from LittleCMS via Pillow), strips JavaScript/launch actions/embedded files, sets the annotation Print flag, writes PDF 1.7 with an /ID. **Can't embed missing fonts**: those are reported in `meta.warnings` and shown on the result screen, because a strict validator (veraPDF) would reject the file. |
+| `pdf_to_excel` | document | pdfplumber (MIT) — ruled tables first, then text-alignment tables, then a whitespace-column fallback; numbers like `1,250.50` and `(20)` become real numbers. One sheet per table, or `mode=single_sheet`. Scanned PDFs (no text) get a "run OCR first" error. |
+| `pdf_to_ppt` | document | python-pptx (MIT). `mode=editable` (default): page rendered with its text objects stripped (pikepdf) as the slide background, text put back as positioned PowerPoint text boxes. `mode=image`: exact picture per page. Page text always goes into speaker notes. |
+| `epub_to_pdf` | document | EPUB spine read from the OPF, chapters stitched into one HTML document (images/fonts inlined as data URIs, stylesheets kept, cross-chapter links rewritten), printed by the same Playwright/Chromium renderer as `html_to_pdf`. Title page from the EPUB metadata. |
+| `audio_to_text` | convert | faster-whisper (MIT) with Whisper weights (MIT), `WHISPER_MODEL` (default `base`), weights downloaded from huggingface.co on first use into `WHISPER_MODEL_DIR` (a named volume in docker-compose). Output `txt` / `srt` / `vtt`; `language` optional (Whisper's list — no isiZulu/isiXhosa/Sesotho/Setswana). `WHISPER_MAX_SECONDS` caps length (default 1 hour). Async. **Not verified against the real model in the dev sandbox** (huggingface.co is blocked there) — the pipeline is tested with a stand-in model and `test_real_model_transcribes` runs wherever the model can load. |
 
 `image_bg_remove` (`convert` engine) is real now: `rembg` (MIT) running the
 `u2netp` ONNX model (Apache-2.0, downloaded on first use from rembg's

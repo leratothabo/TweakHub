@@ -227,7 +227,7 @@ const DESCRIPTIONS: Record<string, string> = {
   pdf_add_page_numbers: "Number your pages automatically, starting from any number.",
   pdf_protect: "Lock a PDF with a password so only the right people can open it.",
   pdf_unlock: "Remove the password from a PDF you're allowed to open.",
-  pdf_sign: "Add a digital signature to a PDF.",
+  pdf_sign: "Draw, type or upload your signature and place it on a PDF.",
   pdf_redact: "Permanently black out sensitive text in a PDF.",
   pdf_repair: "Fix a damaged PDF that won't open properly.",
   pdf_compress: "Shrink a PDF's file size so it's easier to email and upload.",
@@ -307,6 +307,13 @@ export function actionLabel(t: Tool): string {
     invoice_generator: "Create invoice",
     certificate_generator: "Create certificate",
     report_generator: "Create report",
+    pdf_edit: "Save changes",
+    pdf_annotate: "Save annotations",
+    pdf_sign: "Sign & download",
+    pdf_fill_form: "Save filled form",
+    pdf_redact: "Redact permanently",
+    pdf_to_pdfa: "Convert to PDF/A",
+    audio_to_text: "Transcribe",
   };
   return verbs[t.name] ?? t.label;
 }

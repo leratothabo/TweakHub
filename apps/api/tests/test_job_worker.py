@@ -81,14 +81,25 @@ def test_run_processing_job_succeeds_and_stores_output(db_session, local_storage
     assert local_storage.exists(job.input_storage_key) is False
 
 
-def test_run_processing_job_engine_failure_refunds_credits_and_records_error(db_session, local_storage):
-    """A TweakHub-side failure (here: epub_to_pdf, a documented stub — see
-    document_convert.py — that always fails with EngineResult.refundable
-    defaulting True) still refunds the credits it spent."""
+def test_run_processing_job_engine_failure_refunds_credits_and_records_error(db_session, local_storage, monkeypatch):
+    """A TweakHub-side failure (here: audio_to_text with its speech model
+    unavailable — the server's problem, not the user's, so
+    EngineResult.refundable stays True) still refunds the credits it spent."""
+    import subprocess
+
+    from services.engines import media_convert
+
+    def unavailable():
+        raise media_convert.TranscriptionModelUnavailable("model download blocked")
+
+    monkeypatch.setattr(media_convert, "_whisper_model", unavailable)
+    tone = subprocess.run(
+        ["ffmpeg", "-f", "lavfi", "-i", "sine=f=440:d=1", "-f", "mp3", "-"], capture_output=True, check=True
+    ).stdout
     user = _make_user(db_session, credit_balance=100)
     balance_before = user.credit_balance
 
-    job = _make_async_job(db_session, local_storage, user, "epub_to_pdf", b"not a real epub, doesn't matter")
+    job = _make_async_job(db_session, local_storage, user, "audio_to_text", tone)
     assert user.credit_balance < balance_before  # sanity: spend_credits actually deducted
 
     run_processing_job(job.id)

@@ -141,8 +141,14 @@ services:
       - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-http://minio:9000}
       - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID:-tweakhub}
       - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY:-tweakhub-minio-secret}
+      # audio_to_text (runs here, it's an async tool): Whisper weights are
+      # downloaded from huggingface.co on the first transcription and kept
+      # in the whispermodels volume so later restarts don't re-download.
+      - WHISPER_MODEL=${WHISPER_MODEL:-base}
+      - WHISPER_MODEL_DIR=/app/models/whisper
     volumes:
       - ./storage_outputs:/app/storage_outputs
+      - whispermodels:/app/models/whisper
     depends_on:
       postgres:
         condition: service_healthy
@@ -231,3 +237,4 @@ services:
 volumes:
   pgdata:
   miniodata:
+  whispermodels:

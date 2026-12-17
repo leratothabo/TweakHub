@@ -69,7 +69,10 @@ PLAN_RATE_LIMITS_PER_HOUR = {
 # meaningfully slower than the in-memory pypdf/pikepdf/Pillow engines).
 # See docs/engines.md for the current resolved list.
 ASYNC_TOOL_NAMES: frozenset[str] = frozenset(
-    t.name for t in list_tools() if t.category == "video" or t.engine == "document"
+    t.name for t in list_tools()
+    if t.category == "video" or t.engine == "document"
+    # Speech-to-text and page-rasterising redaction can each take minutes.
+    or t.name in ("audio_to_text", "pdf_redact")
 )
 
 

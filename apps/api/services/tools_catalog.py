@@ -66,16 +66,18 @@ TOOLS: list[ToolSpec] = [
     ToolSpec("pdf_add_page_numbers", "Add Page Numbers", "pdf", "manipulate", 2, "page_numbers", needs_options=True),
     ToolSpec("pdf_protect", "Password Protect PDF", "pdf", "manipulate", 4, "protect", needs_options=True),
     ToolSpec("pdf_unlock", "Remove PDF Password", "pdf", "manipulate", 4, "unlock", needs_options=True),
-    ToolSpec("pdf_sign", "Sign PDF", "pdf", "manipulate", 6, "sign"),
-    ToolSpec("pdf_redact", "Redact PDF", "pdf", "manipulate", 6, "redact"),
+    ToolSpec("pdf_sign", "Sign PDF", "pdf", "edit", 6, "sign", needs_options=True),
+    ToolSpec("pdf_redact", "Redact PDF", "pdf", "edit", 6, "redact", needs_options=True),
     ToolSpec("pdf_repair", "Repair PDF", "pdf", "manipulate", 5, "repair"),
     ToolSpec("pdf_compress", "Compress PDF", "pdf", "manipulate", 8, "compress"),
     ToolSpec("pdf_organize", "Organize / Reorder Pages", "pdf", "manipulate", 3, "organize", needs_options=True),
     ToolSpec("pdf_to_pdfa", "Convert to PDF/A", "pdf", "manipulate", 6, "pdfa"),
-    # --- PDF: edit (PDFEditor, client-side + server flatten) ---
-    ToolSpec("pdf_edit", "Edit PDF", "pdf", "edit", 6, "flatten"),
-    ToolSpec("pdf_annotate", "Annotate PDF", "pdf", "edit", 4, "flatten"),
-    ToolSpec("pdf_fill_form", "Fill PDF Form", "pdf", "edit", 4, "flatten"),
+    # --- PDF: edit (in-browser editor places items; PDFEditorEngine burns
+    # them in server-side — see services/engines/pdf_editor_engine.py).
+    # pdf_sign and pdf_redact above use the same engine. ---
+    ToolSpec("pdf_edit", "Edit PDF", "pdf", "edit", 6, "flatten", needs_options=True),
+    ToolSpec("pdf_annotate", "Annotate PDF", "pdf", "edit", 4, "flatten", needs_options=True),
+    ToolSpec("pdf_fill_form", "Fill PDF Form", "pdf", "edit", 4, "fill_form", needs_options=True),
     # --- PDF <-> document (ConvertAgent) ---
     ToolSpec("pdf_to_word", "PDF to Word", "document", "document", 15, "pdf_to_docx"),
     ToolSpec("word_to_pdf", "Word to PDF", "document", "document", 10, "docx_to_pdf"),

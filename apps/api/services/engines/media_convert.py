@@ -11,12 +11,14 @@ pypdf/reportlab for PDF text, openpyxl for spreadsheets, rembg + onnxruntime
 (both MIT) for image_bg_remove — see that handler's docstring for the
 model-licensing check.
 
-One tool is left as a documented stub rather than faked: audio_to_text
-(needs a speech-to-text model, e.g. Whisper — the standard hosts for
-Whisper/faster-whisper's model weights, huggingface.co and
-openaipublic.azureedge.net, are both unreachable from this sandbox's
-network egress allowlist, so unlike image_bg_remove below this genuinely
-couldn't be verified working here; see docs/engines.md).
+audio_to_text uses faster-whisper (MIT; CTranslate2 MIT) with OpenAI's
+Whisper weights (MIT), converted by Systran and downloaded from the
+Hugging Face hub on first use into WHISPER_MODEL_DIR. Model size is
+WHISPER_MODEL (default "base" — fits comfortably in the 4GB VPS; "small"
+is noticeably more accurate and ~2x slower). The development sandbox
+can't reach huggingface.co, so the real-model test skips there; the
+output formatting (txt/srt/vtt) and error paths are tested with a stand-in
+model. See docs/engines.md.
 """
 from __future__ import annotations
 
@@ -223,9 +225,7 @@ class MediaConvertEngine(Engine):
             "audio_trim": self._audio_trim,
             "audio_merge": self._audio_merge,
             "audio_normalize": self._audio_normalize,
-            "audio_to_text": self._not_implemented(
-                "Needs a speech-to-text model (e.g. Whisper) — out of scope for this pass"
-            ),
+            "audio_to_text": self._audio_to_text,
             # Specific named audio format pairs — same handler as
             # audio_convert.
             "mp3_to_wav": self._audio_convert,
@@ -660,6 +660,59 @@ class MediaConvertEngine(Engine):
         )
         return EngineResult(ok=True, output_bytes=out, content_type="audio/wav")
 
+    def _audio_to_text(self, input_data: BinaryIO, options: dict[str, Any]) -> EngineResult:
+        import os
+
+        fmt = str(options.get("format", "txt")).lower()
+        if fmt not in ("txt", "srt", "vtt"):
+            return EngineResult(ok=False, error="format must be txt, srt or vtt", refundable=False)
+        language = (options.get("language") or "").strip().lower() or None
+        if language in ("auto", "detect"):
+            language = None
+        if language:
+            try:
+                from faster_whisper.tokenizer import _LANGUAGE_CODES
+            except ImportError:  # pragma: no cover
+                _LANGUAGE_CODES = ()
+            if _LANGUAGE_CODES and language not in _LANGUAGE_CODES:
+                return EngineResult(ok=False, refundable=False,
+                                    error=f"'{language}' isn't a language the transcription model supports")
+        max_seconds = float(os.environ.get("WHISPER_MAX_SECONDS", "3600"))
+
+        with scratch_dir() as d:
+            src = d / "in"
+            src.write_bytes(input_data.read())
+            wav = d / "audio.wav"
+            # Normalise anything ffmpeg can read (incl. video files) to 16kHz
+            # mono first — what Whisper uses internally anyway, and it means a
+            # file ffmpeg can't decode fails here as the user's input problem.
+            try:
+                run(["ffmpeg", "-y", "-i", str(src), "-vn", "-ac", "1", "-ar", "16000", "-f", "wav", str(wav)],
+                    timeout=get_subprocess_timeout_seconds("audio_to_text"))
+            except Exception:  # noqa: BLE001
+                return EngineResult(ok=False, refundable=False,
+                                    error="Couldn't read any audio from this file — is it a real audio/video file?")
+            duration = wav.stat().st_size / 32000  # 16-bit mono @ 16kHz
+            if duration > max_seconds:
+                return EngineResult(ok=False, refundable=False,
+                                    error=f"Audio is {duration / 60:.0f} min long — the limit is {max_seconds / 60:.0f} min per file")
+            try:
+                model = _whisper_model()
+            except TranscriptionModelUnavailable as exc:
+                return EngineResult(ok=False, error=f"Transcription is temporarily unavailable: {exc}")
+            seg_iter, info = model.transcribe(str(wav), language=language, vad_filter=True, beam_size=5)
+            segments = [(float(sg.start), float(sg.end), sg.text) for sg in seg_iter]
+
+        text = format_transcript(segments, fmt)
+        if not any(t.strip() for _, _, t in segments):
+            text = "(No speech detected)\n"
+        mime = {"txt": "text/plain", "srt": "application/x-subrip", "vtt": "text/vtt"}[fmt]
+        return EngineResult(
+            ok=True, output_bytes=text.encode("utf-8"), content_type=f"{mime}; charset=utf-8",
+            meta={"language": getattr(info, "language", language), "duration_seconds": round(duration, 1),
+                  "segments": len(segments), "format": fmt},
+        )
+
     def _audio_normalize(self, input_data: BinaryIO, options: dict[str, Any]) -> EngineResult:
         out = self._run_ffmpeg(input_data.read(), "wav", "wav", ["-af", "loudnorm=I=-16:TP=-1.5:LRA=11"],
                                 tool_name=options.get("tool_name"))
@@ -714,3 +767,68 @@ class MediaConvertEngine(Engine):
             ok=True, output_bytes=buf.getvalue().encode("utf-8"), content_type="text/csv",
             meta={"rows": row_count, "sheets_total": len(wb.sheetnames), "sheets_exported": 1},
         )
+
+
+# -- speech to text (faster-whisper) ----------------------------------------
+
+
+class TranscriptionModelUnavailable(RuntimeError):
+    pass
+
+
+_whisper_models: dict[str, Any] = {}
+
+
+def _whisper_model():
+    """Load (once per process) the faster-whisper model named by
+    WHISPER_MODEL. Raises TranscriptionModelUnavailable if the weights
+    can't be loaded — almost always "first run, and the server can't
+    reach huggingface.co to download them"."""
+    import os
+
+    name = os.environ.get("WHISPER_MODEL", "base")
+    if name in _whisper_models:
+        return _whisper_models[name]
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError as exc:  # pragma: no cover — dependency is in requirements.txt
+        raise TranscriptionModelUnavailable("faster-whisper is not installed") from exc
+    try:
+        model = WhisperModel(
+            name,
+            device="cpu",
+            compute_type=os.environ.get("WHISPER_COMPUTE_TYPE", "int8"),
+            download_root=os.environ.get("WHISPER_MODEL_DIR") or None,
+            cpu_threads=int(os.environ.get("WHISPER_CPU_THREADS", "0") or 0),
+        )
+    except Exception as exc:  # noqa: BLE001 — network/HF hub/IO errors all mean the same thing here
+        raise TranscriptionModelUnavailable(f"Couldn't load the '{name}' speech model: {exc}") from exc
+    _whisper_models[name] = model
+    return model
+
+
+def _ts(seconds: float, sep: str) -> str:
+    ms = int(round(max(seconds, 0) * 1000))
+    h, ms = divmod(ms, 3_600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d}{sep}{ms:03d}"
+
+
+def format_transcript(segments: list[tuple[float, float, str]], fmt: str) -> str:
+    if fmt == "srt":
+        return "\n".join(
+            f"{i}\n{_ts(a, ',')} --> {_ts(b, ',')}\n{t.strip()}\n" for i, (a, b, t) in enumerate(segments, start=1)
+        )
+    if fmt == "vtt":
+        return "WEBVTT\n\n" + "\n".join(f"{_ts(a, '.')} --> {_ts(b, '.')}\n{t.strip()}\n" for a, b, t in segments)
+    # Plain text: one paragraph per natural pause (> 1.5s gap) rather than
+    # one giant line or one line per segment.
+    paras: list[list[str]] = [[]]
+    last_end = None
+    for a, b, t in segments:
+        if last_end is not None and a - last_end > 1.5 and paras[-1]:
+            paras.append([])
+        paras[-1].append(t.strip())
+        last_end = b
+    return "\n\n".join(" ".join(p) for p in paras if p) + "\n"

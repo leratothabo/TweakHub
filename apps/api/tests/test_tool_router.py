@@ -38,10 +38,10 @@ def test_route_tool_passes_tool_name_and_dispatches():
 
 def test_route_tool_unknown_engine_handler_is_clean():
     router = ToolRouter()
-    # engine="edit" tools are still stubs (client-side annotation is out of
-    # scope for this pass — see services/engines/pdf_editor_engine.py).
+    # Garbage bytes into an edit tool: a clean, non-refundable error, not a crash.
     result = router.route_tool("pdf_edit", io.BytesIO(b"whatever"), {})
     assert result.ok is False
+    assert result.refundable is False
 
 
 def test_caller_supplied_options_cannot_override_tool_name_or_engine_op():

@@ -21,10 +21,14 @@ def test_slugs_are_unique_and_url_safe():
     assert all(s.replace("-", "").isalnum() and s == s.lower() for s in slugs)
 
 
-def test_known_stub_tools_are_marked_unavailable():
-    by_name = {t["name"]: t for t in build_catalog()}
+def test_every_tool_is_available():
+    """All 207 tools have a real handler now — the ten that used to be
+    "Coming soon" (edit/annotate/sign/fill/redact, PDF/A, PDF to Excel/PPT,
+    EPUB to PDF, transcription) included."""
+    catalog = build_catalog()
+    assert [t["name"] for t in catalog if not t["available"]] == []
+    by_name = {t["name"]: t for t in catalog}
     for name in ("pdf_sign", "pdf_redact", "pdf_to_pdfa", "pdf_to_excel", "pdf_to_ppt", "epub_to_pdf",
-                 "audio_to_text", "pdf_edit", "pdf_annotate", "pdf_fill_form"):
-        assert by_name[name]["available"] is False, name
-    for name in ("pdf_merge", "png_to_jpg", "image_bg_remove", "video_trim", "invoice_generator"):
+                 "audio_to_text", "pdf_edit", "pdf_annotate", "pdf_fill_form",
+                 "pdf_merge", "png_to_jpg", "image_bg_remove", "video_trim", "invoice_generator"):
         assert by_name[name]["available"] is True, name

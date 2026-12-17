@@ -87,7 +87,7 @@
   "category": "pdf",
   "base_credits": 6,
   "is_async": false,
-  "available": false
+  "available": true
  },
  {
   "name": "pdf_redact",
@@ -95,8 +95,8 @@
   "label": "Redact PDF",
   "category": "pdf",
   "base_credits": 6,
-  "is_async": false,
-  "available": false
+  "is_async": true,
+  "available": true
  },
  {
   "name": "pdf_repair",
@@ -132,7 +132,7 @@
   "category": "pdf",
   "base_credits": 6,
   "is_async": false,
-  "available": false
+  "available": true
  },
  {
   "name": "pdf_edit",
@@ -141,7 +141,7 @@
   "category": "pdf",
   "base_credits": 6,
   "is_async": false,
-  "available": false
+  "available": true
  },
  {
   "name": "pdf_annotate",
@@ -150,7 +150,7 @@
   "category": "pdf",
   "base_credits": 4,
   "is_async": false,
-  "available": false
+  "available": true
  },
  {
   "name": "pdf_fill_form",
@@ -159,7 +159,7 @@
   "category": "pdf",
   "base_credits": 4,
   "is_async": false,
-  "available": false
+  "available": true
  },
  {
   "name": "pdf_to_word",
@@ -339,7 +339,7 @@
   "category": "document",
   "base_credits": 15,
   "is_async": true,
-  "available": false
+  "available": true
  },
  {
   "name": "excel_to_pdf",
@@ -357,7 +357,7 @@
   "category": "document",
   "base_credits": 15,
   "is_async": true,
-  "available": false
+  "available": true
  },
  {
   "name": "ppt_to_pdf",
@@ -1265,8 +1265,8 @@
   "label": "Transcribe Audio to Text",
   "category": "audio",
   "base_credits": 25,
-  "is_async": false,
-  "available": false
+  "is_async": true,
+  "available": true
  },
  {
   "name": "mp3_to_wav",
@@ -1635,7 +1635,7 @@
   "category": "document",
   "base_credits": 10,
   "is_async": true,
-  "available": false
+  "available": true
  },
  {
   "name": "rtf_to_pdf",
